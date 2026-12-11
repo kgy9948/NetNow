@@ -1,0 +1,39 @@
+# NetNow
+
+Windows 방화벽이 켜져 있는지, **어떤 프로그램이 어떤 포트를 쓰는지**, 그 프로그램에 어떤 방화벽 규칙이 걸려 있는지 한 화면에서 보고 — 규칙을 만들고 · 고치고 · 끄고 · 지웁니다.
+
+🌐 https://kgy9948.github.io/NetNow/ · ⬇ [릴리스](https://github.com/kgy9948/NetNow/releases/latest)
+
+## 기능
+- 방화벽 상태: 도메인 · 개인 · 공용 프로필마다 켜기 · 끄기, 들어오는/나가는 연결의 기본 동작, 꺼진 프로필 경고
+- 다른 기기에서 접속할 수 있는 포트: 모든 네트워크(0.0.0.0 · ::)에서 받는 프로그램과 그 프로그램을 허용하는 규칙
+- 포트 · 프로그램: TCP · UDP(IPv4 · IPv6) 받는 중인 포트와 연결, 프로그램 이름 · 경로 · 서비스(svchost 안의 서비스까지), 걸린 규칙 요약
+- 방화벽 규칙: 찾기 · 방향 · 차단만 · NetNow 가 만든 것 거르기, 새 규칙 · 고치기 · 켜기/끄기 · 지우기 (같은 이름 규칙이 여럿이어도 고른 규칙만 정확히)
+- 바로 만들기: '이 프로그램 차단'(나가는 · 들어오는), '이 포트 허용'
+- CLI(`--json`) · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트 · 버그 리포트 · 문의 · 후원
+
+## CLI
+```
+netnow status
+netnow ports --listen [--app chrome]
+netnow rules --in --enabled [--search steam] [--json]
+netnow block "D:\Games\game.exe" --out      # 관리자
+netnow allow 25565                          # 관리자: 들어오는 TCP 25565 허용
+netnow disable "NetNow: allow TCP 25565"     # 관리자
+```
+
+## 앱 성격
+| 항목 | NetNow |
+|---|---|
+| 관리자 권한 | O (규칙 · 설정을 바꿀 때 — 보기는 일반 권한으로도) |
+| 자동 실행 | X |
+| LauncherNow 실행 · 관리 · 업데이트 | O |
+| 자체 자동 업데이트 | O |
+| 추가 테마 · 클로드 테마 | X |
+| CLI | O |
+
+## 빌드
+`dotnet build NetNow.csproj -c Release` (.NET Framework 4.8). 방화벽은 Windows 의 HNetCfg.FwPolicy2, 포트는 IP 도우미(GetExtendedTcpTable · UdpTable).
+
+## English
+NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program" and "allow this port" in one click. CLI with `--json`. MIT License.

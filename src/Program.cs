@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using NowKit;
+
+namespace NetNow
+{
+    static class Program
+    {
+        [STAThread]
+        static int Main(string[] args)
+        {
+            Kit.Meta = new AppMeta
+            {
+                Name = "NetNow", Repo = "kgy9948/NetNow", Brand = Color.FromArgb(0x6C, 0xA8, 0x1C),
+                DescKo = "방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리", DescEn = "Firewall status, ports by program and firewall rules",
+                NeedsAdmin = true, ExtraThemes = false, Cli = true,
+            };
+            if (Updater.HandleApplyUpdate(args)) return 0;
+            if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
+            if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
+            if (Kit.ElevateIfNeeded(args)) return 0;
+            if (!Kit.SingleInstance()) return 0;
+            Kit.RunGui(() => new MainForm());
+            return 0;
+        }
+
+        // ── CLI ──
+        static int CliMain(string[] argv)
+        {
+            Cli.Begin();
+            var a = Cli.Parse(argv);
+            bool json = argv.Contains("--json");
+            string cmd = a.Count > 0 ? a[0].ToLowerInvariant() : "help"; if (a.Count > 0) a.RemoveAt(0);
+            string Opt(string name) { int i = Array.IndexOf(argv, name); return i >= 0 && i + 1 < argv.Length ? argv[i + 1] : null; }
+            try
+            {
+                switch (cmd)
+                {
+                    case "status":
+                    {
+                        var ps = Fw.Profiles();
+                        if (json) { Cli.Out(MiniJson.Write(ps.Select(p => (object)MiniJson.O("profile", p.Name, "current", p.Current, "enabled", p.Enabled, "inboundBlock", p.InboundBlock, "outboundBlock", p.OutboundBlock)).ToList())); return 0; }
+                        foreach (var p in ps)
+                            Cli.Out($"{(p.Current ? "▶" : " ")} {p.Name,-4} {(p.Enabled ? I18n.T("켜짐") : I18n.T("꺼짐"))}   {I18n.T("들어오는 연결")}: {(p.InboundBlock ? I18n.T("차단") : I18n.T("허용"))}   {I18n.T("나가는 연결")}: {(p.OutboundBlock ? I18n.T("차단") : I18n.T("허용"))}");
+                        return 0;
+                    }
+                    case "ports":
+                    {
+                        bool listen = argv.Contains("--listen"); string app = Opt("--app");
+                        var list = Ports.All().Where(p => (!listen || p.Listening) && (app == null || p.Process.IndexOf(app, StringComparison.OrdinalIgnoreCase) >= 0 || p.Services.IndexOf(app, StringComparison.OrdinalIgnoreCase) >= 0))
+                            .OrderBy(p => p.Process).ThenBy(p => p.LocalPort).ToList();
+                        if (json) { Cli.Out(MiniJson.Write(list.Select(p => (object)MiniJson.O("proto", p.Proto, "local", p.Local, "remote", p.Remote, "state", p.State, "pid", (double)p.Pid, "process", p.Process, "path", p.Path, "services", p.Services)).ToList())); return 0; }
+                        foreach (var p in list) Cli.Out($"{p.Proto,-6} {p.Local,-28} {p.Remote,-28} {Ports.StateText(p.State),-6} {p.Pid,6}  {p.Who}");
+                        Cli.Out(I18n.F("{0}개", list.Count));
+                        return 0;
+                    }
+                    case "rules":
+                    {
+                        string app = Opt("--app"), find = Opt("--search");
+                        var list = Fw.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out)
+                            && (!argv.Contains("--enabled") || r.Enabled) && (!argv.Contains("--mine") || r.Mine)
+                            && (app == null || r.App.IndexOf(app, StringComparison.OrdinalIgnoreCase) >= 0)
+                            && (find == null || r.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0 || r.App.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+                        if (json) { Cli.Out(MiniJson.Write(list.Select(r => (object)MiniJson.O("name", r.Name, "enabled", r.Enabled, "direction", r.Direction == Dir.In ? "in" : "out", "action", r.Allow ? "allow" : "block", "program", r.App, "service", r.Service, "protocol", r.ProtocolText, "localPorts", r.LocalPorts, "remotePorts", r.RemotePorts, "remoteAddresses", r.RemoteAddresses, "profiles", r.ProfilesText, "group", r.Group)).ToList())); return 0; }
+                        foreach (var r in list) Cli.Out($"{(r.Enabled ? "●" : "○")} {(r.Direction == Dir.In ? "IN " : "OUT")} {(r.Allow ? I18n.T("허용") : I18n.T("차단"))}  {r.Name}  [{r.AppText} · {r.ProtocolText} {r.PortsText} · {r.ProfilesText}]");
+                        Cli.Out(I18n.F("{0}개", list.Count));
+                        return 0;
+                    }
+                    case "block": case "allow":
+                    {
+                        if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
+                        if (a.Count == 0) { Cli.Err($"netnow {cmd} <{I18n.T("프로그램 경로")}|{I18n.T("포트")}> [--in|--out] [--udp]"); return 2; }
+                        bool isPort = a[0].All(c => char.IsDigit(c) || c == '-' || c == ',');
+                        var dirs = argv.Contains("--out") ? new[] { Dir.Out } : argv.Contains("--in") ? new[] { Dir.In } : isPort ? new[] { Dir.In } : new[] { Dir.In, Dir.Out };
+                        foreach (var d in dirs)
+                        {
+                            var r = new FwRule { Direction = d, Allow = cmd == "allow", Enabled = true };
+                            if (isPort) { r.Protocol = argv.Contains("--udp") ? 17 : 6; r.LocalPorts = a[0]; r.Name = Opt("--name") ?? $"NetNow: {(r.Allow ? "allow" : "block")} {r.ProtocolText} {a[0]}"; }
+                            else { r.App = System.IO.Path.GetFullPath(a[0]); r.Name = Opt("--name") ?? $"NetNow: {(r.Allow ? "allow" : "block")} {System.IO.Path.GetFileName(r.App)} ({(d == Dir.In ? "in" : "out")})"; }
+                            Fw.Add(r);
+                            Cli.Out(I18n.F("규칙을 만들었습니다: {0}", r.Name));
+                        }
+                        return 0;
+                    }
+                    case "enable": case "disable": case "delete":
+                    {
+                        if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
+                        if (a.Count == 0) { Cli.Err($"netnow {cmd} <{I18n.T("규칙 이름")}>"); return 2; }
+                        var hits = Fw.Rules().Where(r => r.Name == a[0]).ToList();
+                        if (hits.Count == 0) { Cli.Err(I18n.T("그 이름의 규칙이 없습니다")); return 1; }
+                        if (hits.Count > 1 && !argv.Contains("--all")) { Cli.Err(I18n.F("같은 이름의 규칙이 {0}개 있습니다. 모두 바꾸려면 --all", hits.Count)); return 1; }
+                        foreach (var r in hits) { if (cmd == "delete") Fw.Remove(r); else Fw.SetRuleEnabled(r, cmd == "enable"); }
+                        Cli.Out(I18n.F("{0}개 처리했습니다", hits.Count));
+                        return 0;
+                    }
+                    case "selftest": return SelfTest(Opt("--out"));
+                    case "version": Cli.Out("NetNow " + Kit.Version); return 0;
+                    case "help": case "-h": case "--help": case "/?": Help(); return 0;
+                    default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
+                }
+            }
+            catch (Exception ex) { Cli.Err(ex.GetBaseException().Message); return 1; }
+        }
+
+        /// <summary>(개발 · 관리자) 꺼진 시험 규칙을 만들고 → 고치고 → 켜고 끄고 → 지운 뒤, 단계마다 방화벽에서 다시 읽어 확인</summary>
+        static int SelfTest(string outFile)
+        {
+            var log = new System.Text.StringBuilder();
+            void W(string s) { log.AppendLine(s); Cli.Out(s); }
+            bool ok = true;
+            void Check(bool c, string what) { W((c ? "PASS " : "FAIL ") + what); ok &= c; }
+            string name = "NetNow selftest " + Guid.NewGuid().ToString("N").Substring(0, 8);
+            try
+            {
+                W("admin=" + Kit.IsAdmin);
+                Fw.Add(new FwRule { Name = name, Direction = Dir.In, Allow = true, Protocol = 6, LocalPorts = "65431", Enabled = false, Profiles = 2 });
+                var r = Fw.Rules().SingleOrDefault(x => x.Name == name);
+                Check(r != null && !r.Enabled && r.Protocol == 6 && r.LocalPorts == "65431" && r.Profiles == 2 && r.Group == Fw.MyGroup, "add (disabled TCP 65431, private, group NetNow)");
+                var u = r.Clone(); u.Protocol = 17; u.LocalPorts = "65432"; u.Allow = false; u.Direction = Dir.Out; u.Description = "edited"; u.Profiles = 0x7FFFFFFF; u.Enabled = false;
+                Fw.Update(r, u);
+                r = Fw.Rules().SingleOrDefault(x => x.Name == name);
+                Check(r != null && r.Protocol == 17 && r.LocalPorts == "65432" && !r.Allow && r.Direction == Dir.Out && r.Description == "edited" && !r.Enabled, "update (UDP 65432, block, out, all profiles)");
+                var v = r.Clone(); v.Protocol = 1; v.LocalPorts = ""; v.RemotePorts = ""; Fw.Update(r, v);
+                r = Fw.Rules().SingleOrDefault(x => x.Name == name);
+                Check(r != null && r.Protocol == 1, "update to ICMPv4 (ports cleared)");
+                Fw.SetRuleEnabled(r, true); r = Fw.Rules().SingleOrDefault(x => x.Name == name); Check(r != null && r.Enabled, "enable");
+                Fw.SetRuleEnabled(r, false); r = Fw.Rules().SingleOrDefault(x => x.Name == name); Check(r != null && !r.Enabled, "disable");
+                // 같은 이름 규칙 두 개 중 하나만 지우기
+                Fw.Add(new FwRule { Name = name, Direction = Dir.In, Allow = true, Protocol = 6, LocalPorts = "65433", Enabled = false });
+                var two = Fw.Rules().Where(x => x.Name == name).ToList();
+                Check(two.Count == 2, "duplicate name created");
+                Fw.Remove(two.First(x => x.LocalPorts == "65433"));
+                var left = Fw.Rules().Where(x => x.Name == name).ToList();
+                Check(left.Count == 1 && left[0].Protocol == 1, "remove one of two same-named rules (the right one)");
+                Fw.Remove(left[0]);
+                Check(!Fw.Rules().Any(x => x.Name == name || x.Name.StartsWith("NetNow-delete-")), "remove, nothing left behind");
+            }
+            catch (Exception ex) { W("FAIL exception: " + ex.GetBaseException().Message); ok = false; try { foreach (var x in Fw.Rules().Where(x => x.Name == name || x.Name.StartsWith("NetNow-delete-"))) Fw.Remove(x); } catch { } }
+            W(ok ? "ALL PASS" : "SOME FAILED");
+            if (outFile != null) System.IO.File.WriteAllText(outFile, log.ToString());
+            return ok ? 0 : 1;
+        }
+
+        static void Help()
+        {
+            Cli.Out("NetNow " + Kit.Version + " — " + I18n.T("방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리"));
+            Cli.Out("");
+            Cli.Out("  status                                " + I18n.T("방화벽 켜짐 · 기본 동작 (프로필마다)"));
+            Cli.Out("  ports [--listen] [--app " + I18n.T("이름") + "]          " + I18n.T("포트를 쓰는 프로그램 (--listen = 받는 중인 것만)"));
+            Cli.Out("  rules [--in|--out] [--enabled] [--mine] [--app x] [--search x]");
+            Cli.Out("  block <" + I18n.T("프로그램") + ".exe|" + I18n.T("포트") + "> [--in|--out] [--udp] [--name x]   " + I18n.T("차단 규칙 만들기 (관리자)"));
+            Cli.Out("  allow <" + I18n.T("프로그램") + ".exe|" + I18n.T("포트") + "> [--in|--out] [--udp] [--name x]   " + I18n.T("허용 규칙 만들기 (관리자)"));
+            Cli.Out("  enable|disable|delete <" + I18n.T("규칙 이름") + "> [--all]   " + I18n.T("(관리자)"));
+            Cli.Out("  --json   " + I18n.T("status · ports · rules 를 JSON 으로"));
+        }
+    }
+}

@@ -1,0 +1,115 @@
+# NetNow 영어 표 (한국어 → English)
+상태	Status
+포트 · 프로그램	Ports & programs
+방화벽 규칙	Firewall rules
+방화벽 상태	Firewall status
+지금 연결된 네트워크가 없습니다.	No network is connected right now.
+지금 네트워크는 '{0}' 프로필입니다. 공용 Wi-Fi 처럼 믿을 수 없는 곳은 '공용'을 쓰세요.	The current network uses the '{0}' profile. Use 'Public' on untrusted networks such as public Wi-Fi.
+⚠ 방화벽이 꺼진 프로필이 있습니다	⚠ The firewall is off for some profiles
+{0} 프로필은 들어오는 연결을 막지 않습니다{1}.	The {0} profile does not block incoming connections{1}.
+ — 지금 쓰는 네트워크입니다	 — this is the network in use
+모두 켜기	Turn all on
+다른 보안 프로그램(백신 · VPN)이 방화벽을 대신 맡고 있다면 그대로 두어도 됩니다.	If another security product (antivirus, VPN) manages the firewall, you can leave it.
+도메인	Domain
+개인	Private
+공용	Public
+  · 지금 사용 중	  · in use
+회사 · 학교 도메인에 가입한 PC 의 네트워크	Networks of PCs joined to a work or school domain
+집 · 믿을 수 있는 네트워크	Home and other trusted networks
+카페 · 공공 Wi-Fi 같은 믿을 수 없는 네트워크	Untrusted networks such as cafés and public Wi-Fi
+방화벽	Firewall
+방화벽 켜기	Firewall on
+{0} 프로필의 방화벽을 끕니다. 이 네트워크의 다른 기기가 PC 의 열린 포트에 바로 접속할 수 있게 됩니다.	This turns the firewall off for the {0} profile. Other devices on this network will be able to reach the PC's open ports directly.
+끄기	Turn off
+취소	Cancel
+차단 (권장)	Block (recommended)
+허용	Allow
+허용 (기본)	Allow (default)
+차단	Block
+들어오는 연결 (규칙 없음)	Incoming (no rule)
+나가는 연결 (규칙 없음)	Outgoing (no rule)
+나가는 연결을 기본으로 막으면, 허용 규칙이 없는 모든 프로그램이 인터넷에 접속하지 못합니다. 브라우저 · 게임 · 업데이트도 막힐 수 있습니다.	Blocking outgoing connections by default stops every program without an allow rule from reaching the internet, including browsers, games and updates.
+다른 기기에서 접속할 수 있는 포트	Ports other devices can reach
+모든 네트워크에서 받는(0.0.0.0 · ::) 프로그램과, 그 프로그램을 허용하는 들어오는 규칙	Programs listening on all networks (0.0.0.0 · ::) and the incoming rules that allow them
+없습니다.	None.
+차단 규칙 있음	Has a block rule
+허용 규칙 {0}개	{0} allow rule(s)
+규칙 없음 (기본 동작)	No rule (default action)
+포트 · 프로그램 전체 보기	See all ports & programs
+Windows 도구	Windows tools
+고급 보안이 포함된 Windows Defender 방화벽	Windows Defender Firewall with Advanced Security
+Windows 보안 › 방화벽	Windows Security › Firewall
+프로그램	Program
+프로토콜	Protocol
+로컬 주소	Local address
+원격 주소	Remote address
+방화벽 규칙	Firewall rules
+어떤 프로그램이 어떤 포트를 쓰는지. '받는 중'은 다른 기기의 접속을 기다리는 포트입니다.	Which program uses which port. 'Listening' ports wait for connections from other devices.
+받는 중인 포트만	Listening ports only
+연결까지 모두	Including connections
+다른 기기에서 접속 가능한 것만	Reachable from other devices only
+새로 고침	Refresh
+이 프로그램 차단	Block this program
+이 포트 허용	Allow this port
+규칙 보기	Show rules
+위치 열기	Open location
+받는 중	Listening
+연결됨	Connected
+닫는 중	Closing
+연결 시도	Connecting
+들어오는 허용 {0}	in allow {0}
+들어오는 차단 {0}	in block {0}
+나가는 허용 {0}	out allow {0}
+나가는 차단 {0}	out block {0}
+{0}개 · 프로그램 {1}개	{0} · {1} programs
+관리자 권한이 아니면 일부 프로그램 경로가 보이지 않습니다	Some program paths are hidden without admin rights
+읽는 중…	Reading…
+목록에서 프로그램을 고르세요.	Pick a program in the list.
+{0} 의 인터넷 · 네트워크 연결을 막습니다.\n{1}	This blocks network access for {0}.\n{1}
+나가고 들어오는 연결 모두 막기	Block incoming and outgoing
+나가는 연결만 막기	Block outgoing only
+목록에서 '받는 중'인 포트를 고르세요.	Pick a 'Listening' port in the list.
+허용 규칙 만들기	Create allow rule
+사용	On
+이름	Name
+방향	Direction
+동작	Action
+포트	Port
+프로필	Profile
+그룹	Group
+모든 방향	All directions
+들어오는	Inbound
+나가는	Outbound
+모든 규칙	All rules
+켜진 규칙만	Enabled only
+차단 규칙만	Block rules only
+NetNow 가 만든 것	Made by NetNow
+새 규칙	New rule
+고치기	Edit
+켜기 · 끄기	On / off
+지우기	Delete
+규칙 고치기	Edit rule
+저장	Save
+모든 프로그램	All programs
+모두	Any
+Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 맞으면 차단이 이깁니다.	Windows Firewall rules. When an allow and a block rule both match a connection, block wins.
+{0}개 보임 · 전체 {1}개 (들어오는 {2} · 나가는 {3} · 켜짐 {4})	{0} shown · {1} total ({2} inbound · {3} outbound · {4} enabled)
+규칙 {0}개를 지웁니다: {1}{2}	Delete {0} rule(s): {1}{2}
+방향 · 동작	Direction & action
+프로그램 (비우면 모든 프로그램)	Program (empty = all programs)
+찾아보기	Browse
+프로토콜 · 이 PC 의 포트 · 상대 포트 (예: 80,443 또는 5000-5010, 비우면 모두)	Protocol · local ports · remote ports (e.g. 80,443 or 5000-5010; empty = any)
+상대 주소 (예: 192.168.0.0/24, LocalSubnet — 비우면 모두)	Remote addresses (e.g. 192.168.0.0/24, LocalSubnet; empty = any)
+설명	Description
+규칙 켜기	Rule enabled
+이름을 넣으세요.	Enter a name.
+포트는 TCP · UDP 규칙에서만 쓸 수 있습니다.	Ports only apply to TCP and UDP rules.
+프로필을 하나 이상 고르세요.	Pick at least one profile.
+관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요.	Administrator rights are needed. Run NetNow as administrator.
+관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 NetNow 를 다시 실행해 권한을 허용하세요.	Without admin rights NetNow is read-only. Restart it and allow admin rights to change rules.
+방화벽 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리	Firewall status, ports by program and firewall rules
+방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리	Firewall status, ports by program and firewall rules
+켜짐	On
+꺼짐	Off
+들어오는 연결	Incoming
+나가는 연결	Outgoing
