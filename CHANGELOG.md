@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-12-18) — 업데이트 확인 · Update check
+- 업데이트 확인이 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다 (3시간 이내 정보는 그대로 쓰고, 아니면 GitHub 에 물어봄).
+---
+- Update checks read the site's releases.json first, so they hit GitHub's rate limit (403) less often (data under 3 hours old is used as is, otherwise GitHub is asked).
+
 ## 1.2.0 — 2026-12-18
 - 실험실 2차 (모두 기본 꺼짐):
   - 🧪 **연결 품질 측정**: ping 30번으로 평균 · 최소 · 최대 지연, 흔들림(지터), 손실 — 최근 5번 기록 (튜닝 전후 비교용)
