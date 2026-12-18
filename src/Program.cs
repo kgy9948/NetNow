@@ -18,10 +18,13 @@ namespace NetNow
                 NeedsAdmin = true, ExtraThemes = false, Cli = true,
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
+            if (args.Length >= 2 && args[0] == "--shot-setup") { SetupDev.Shots(args); return 0; }
+            if (args.Length >= 2 && args[0] == "--selftest-setup") return SetupDev.SelfTest(args);
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             if (Kit.ElevateIfNeeded(args)) return 0;
             if (!Kit.SingleInstance()) return 0;
+            SetupWizard.CheckFirstRun();
             Kit.RunGui(() => new MainForm());
             return 0;
         }

@@ -14,6 +14,7 @@ Windows 방화벽이 켜져 있는지, **어떤 프로그램이 어떤 포트를
 - 규칙 내보내기 · 가져오기 (JSON, 같은 규칙은 건너뜀)
 - 🧪 실험실 (기본 꺼짐): 새로 열린 포트 알림 · 연결 기록 · 일시 차단 · 차단된 연결 보기(보안 로그 5157) · 연결 품질 측정
 - 🧪 ⚙ 시스템 튜닝 (Windows 설정을 바꿈, 켤 때 경고 · 원래 값 백업): 게임 · 원격 지연 줄이기(Nagle 끄기) · 멀티미디어 재생 중 네트워크 제한 풀기 · 네트워크 어댑터 절전 끄기 — '실험실 › 모두 되돌리기' 또는 `netnow labs revert` 로 정확히 원래대로
+- 처음 설정 마법사: 처음 켤 때 모양 · 시작 · 포트 보기 · 네트워크 점검 · 실험실 · 끝 6단계 (모두 건너뛰기 가능, 키보드로 조작), 설정 › '처음 설정 다시'로 언제든
 - CLI(`--json`) · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트 · 버그 리포트 · 문의 · 후원
 
 ## CLI
@@ -43,4 +44,4 @@ netnow kill 1234                             # 프로그램 끝내기
 `dotnet build NetNow.csproj -c Release` (.NET Framework 4.8). 방화벽은 Windows 의 HNetCfg.FwPolicy2, 포트는 IP 도우미(GetExtendedTcpTable · UdpTable).
 
 ## English
-NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. MIT License.
+NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, has a first-run setup wizard (appearance, startup, port view, network check, Labs; skippable, keyboard friendly, reopen from Settings), and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. MIT License.

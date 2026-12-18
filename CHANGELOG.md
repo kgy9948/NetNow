@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 (2026-12-18) — 처음 설정 · First-run setup
+- 새 기능: **처음 설정 마법사** — 처음 켤 때 한 번 6단계로 안내합니다. 업데이트한 경우(이미 설정이 있음)에는 뜨지 않고, 중간에 닫아도 다시 뜨지 않습니다
+  1. 모양: 테마(자동 · 심플 라이트 · 심플 다크) · 언어(자동 · 한국어 · English) — 바꾸면 창이 새 모양으로 다시 열리고 다음 단계로 이어짐
+  2. 시작: 처음 열 화면(상태 · 포트 · 프로그램 · 방화벽 규칙), 업데이트 자동 확인 · 창을 닫을 때 자동 설치, 관리자 권한(UAC) 안내
+  3. 포트 보기: 목록에 보일 줄(받는 중 · 연결까지 · 다른 기기에서 접속 가능한 것만), 자동 새로 고침(끔 · 2 · 5 · 10초), 주소 이름 찾기
+  4. 네트워크 점검: 프로필마다 방화벽이 켜져 있는지 · 다른 기기에서 접속할 수 있는 포트 (보기만, '꺼진 프로필 모두 켜기'는 누르고 확인할 때만), 규칙 백업(내보내기)
+  5. 실험실: 실험 기능 켜기 (모두 기본 꺼짐). Windows 설정을 바꾸는 시스템 튜닝은 실험실 페이지와 똑같은 경고 · 백업을 거침
+  6. 끝: 이번에 바꾼 것 요약
+- 모든 단계 '건너뛰기'(그 단계는 그대로) · '모두 건너뛰기', 아무것도 고르지 않으면 설정이 바뀌지 않음. 키보드: Tab 이동 · Space 고르기 · ←/→ 바꾸기 · Enter 다음 · Backspace 이전 · Esc 닫기
+- 설정에 **시작 · 처음 설정** 카드: 처음 열 화면 고르기, **처음 설정 다시**
+
+---
+- New: **First-run setup wizard** — a 6-step guide shown once on first launch. It does not appear after an update (existing settings), and closing it midway counts as seen
+  1. Appearance: theme (Auto, Simple Light, Simple Dark) and language (Auto, 한국어, English) — changing them reopens the window in the new look and continues
+  2. Startup: start page (Status, Ports and programs, Firewall rules), automatic update check and install on close, a note about administrator rights (UAC)
+  3. Port view: rows shown (listening, all connections, reachable from other devices only), auto refresh (off, 2, 5, 10 s), host name lookup
+  4. Network check: whether the firewall is on for each profile and which ports other devices can reach (view only; 'Turn on all profiles that are off' only when pressed and confirmed), rule backup (export)
+  5. Labs: turn experiments on (all off by default); system tweaks go through the same warning and backup as on the Labs page
+  6. Done: a summary of what changed
+- Every step can be skipped (left as is), or the whole setup; choosing nothing changes nothing. Keyboard: Tab move, Space select, ←/→ change, Enter next, Backspace back, Esc close
+- Settings has a new **Startup and first-run setup** card: pick the start page, **Run first-run setup again**
+
 ## 1.2.1 (2026-12-18) — 업데이트 확인 · Update check
 - 업데이트 확인이 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다 (3시간 이내 정보는 그대로 쓰고, 아니면 GitHub 에 물어봄).
 ---

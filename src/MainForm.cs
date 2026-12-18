@@ -33,14 +33,52 @@ namespace NetNow
                 // 🧪 일시 차단: 꺼져 있던 동안 시간이 지난 규칙을 연 직후 정리
                 if (Labs.On(Labs.TempBlock) && Kit.IsAdmin) Shown += async (s, e) => { _lastClean = DateTime.Now; int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Fw.Rules()); } catch { return 0; } }); if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false)); };
             }
+            ExtraSettings = SetupSettings;
+            // 첫 실행 설정 마법사 (처음 켤 때 한 번 · 테마 · 언어를 바꿔 창을 다시 만든 뒤 이어서)
+            if (!_demo && !DevShot.On && SetupWizard.Pending) Shown += (s, e) => BeginInvoke(new Action(() => RunSetup(Math.Max(0, SetupWizard.ResumeStep))));
             if (!Kit.IsAdmin && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 NetNow 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
         }
 
         // ── 데이터 (시연 화면은 예시 값 — 실제 PC 의 주소 · 이름이 찍히지 않게) ──
-        static List<FwProfile> Profiles() => _demo ? _dProfiles : Fw.Profiles();
-        static List<FwRule> Rules() => _demo ? _dRules : Fw.Rules();
-        static List<PortEntry> PortList() => _demo ? _dPorts : Ports.All();
-        static bool CanEdit => _demo || Kit.IsAdmin;
+        internal static List<FwProfile> Profiles() => _demo ? _dProfiles : Fw.Profiles();
+        internal static List<FwRule> Rules() => _demo ? _dRules : Fw.Rules();
+        internal static List<PortEntry> PortList() => _demo ? _dPorts : Ports.All();
+        internal static bool CanEdit => _demo || Kit.IsAdmin;
+        internal static bool IsDemo => _demo;
+
+        // ── 처음 설정 · 처음 열 화면 ──
+        public const string StartPageKey = "start.page";
+        static bool _started;
+        protected override void OnShown(EventArgs e)
+        {
+            // 이 실행에서 처음 여는 창만 '처음 열 화면'으로 (테마 · 언어로 창을 다시 만들 때는 보던 화면 그대로)
+            if (!_started) { _started = true; string sp = Kit.Get(StartPageKey, "home"); if (sp != "home" && !_demo && !DevShot.On) ShowPage(sp); }
+            base.OnShown(e);
+        }
+
+        void RunSetup(int step)
+        {
+            if (IsDisposed) return;
+            Kit.Set(SetupWizard.DoneKey, true);   // 중간에 닫아도 '본 것'
+            SetupWizard.ResumeStep = -1;
+            int rebuild;
+            using (var w = new SetupWizard(this, step)) { w.ShowDialog(this); rebuild = w.RebuildAt; }
+            if (rebuild >= 0) { SetupWizard.ResumeStep = rebuild; MarkRebuilding(); Kit.RequestRebuild(); return; }
+            RefreshPage();
+        }
+
+        void SetupSettings(FlowLayoutPanel f)
+        {
+            var c = new TCard("시작 · 처음 설정");
+            string[] keys = { "home", "ports", "rules" };
+            var sp = new TSegment(I18n.T("상태"), I18n.T("포트 · 프로그램"), I18n.T("방화벽 규칙")) { SelectedIndex = Math.Max(0, Array.IndexOf(keys, Kit.Get(StartPageKey, "home"))) };
+            sp.SelectedIndexChanged += (s, e) => Kit.Set(StartPageKey, keys[sp.SelectedIndex]);
+            Row(c, "처음 열 화면", sp);
+            var again = Btn("처음 설정 다시");
+            again.Click += (s, e) => { if (!_demo) RunSetup(0); };
+            Row(c, "처음 설정", L.Row(again, L.Text("모양 · 시작 · 포트 보기 · 네트워크 점검 · 실험실을 차례로 다시 고릅니다.", true)));
+            f.Controls.Add(c);
+        }
 
         public static void Demo()
         {
@@ -724,13 +762,14 @@ namespace NetNow
             f.Controls.Add(c);
         }
 
-        bool TweakOn(Tweak tw)
+        internal bool TweakOn(Tweak tw, IWin32Window owner = null)
         {
+            var o = owner ?? this;
             if (_demo) return false;
-            if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            if (!Kit.IsAdmin) { Dialogs.Error(o, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
             List<(string where, string label, string now, string next)> pv;
-            try { pv = Tweaks.Preview(tw); } catch (Exception ex) { Dialogs.Error(this, ex.Message); return false; }
-            if (pv.Count == 0) { Dialogs.Error(this, "바꿀 대상이 없습니다 (켜져 있는 유선 · 무선 어댑터가 없음)"); return false; }
+            try { pv = Tweaks.Preview(tw); } catch (Exception ex) { Dialogs.Error(o, ex.Message); return false; }
+            if (pv.Count == 0) { Dialogs.Error(o, "바꿀 대상이 없습니다 (켜져 있는 유선 · 무선 어댑터가 없음)"); return false; }
             var list = string.Join("\n", pv.Take(10).Select(p => "• " + p.where + (p.label != "" ? "\n   " + p.label : "") + "\n   " + p.now + "  →  " + p.next))
                 + (pv.Count > 10 ? "\n" + I18n.F("(외 {0}개)", pv.Count - 10) : "");
             var text = I18n.F("Windows 시스템 설정(레지스트리)을 바꿉니다: {0}", I18n.T(tw.Title))
@@ -738,7 +777,7 @@ namespace NetNow
                 + "\n\n" + I18n.T("생길 수 있는 문제") + "\n" + I18n.T(tw.Risk)
                 + "\n\n" + I18n.T("되돌리는 법") + "\n" + I18n.F("이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). NetNow 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.", Tweaks.RestoreRegFile)
                 + "\n\n" + I18n.T("바뀐 값은 Windows 를 다시 시작해야 적용됩니다.");
-            if (Dialogs.Custom(this, I18n.T("⚠ 시스템 설정 변경"), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, null, 720) != 0) return false;
+            if (Dialogs.Custom(o, I18n.T("⚠ 시스템 설정 변경"), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, null, 720) != 0) return false;
             try
             {
                 int n = Tweaks.Apply(tw);
@@ -751,18 +790,19 @@ namespace NetNow
                 Kit.Log("튜닝 실패 " + tw.Key + ": " + ex);
                 var errs = Tweaks.Revert(tw.Key);   // 반쯤 바뀐 것도 원래대로
                 Labs.Set(tw.Key, Tweaks.Applied(tw.Key));
-                Dialogs.Error(this, I18n.T("바꾸지 못해 원래 값으로 되돌렸습니다.") + " — " + ex.Message + (errs.Count > 0 ? "\n\n" + string.Join("\n", errs) : ""));
+                Dialogs.Error(o, I18n.T("바꾸지 못해 원래 값으로 되돌렸습니다.") + " — " + ex.Message + (errs.Count > 0 ? "\n\n" + string.Join("\n", errs) : ""));
                 return false;
             }
         }
 
-        bool TweakOff(Tweak tw)
+        internal bool TweakOff(Tweak tw, IWin32Window owner = null)
         {
+            var o = owner ?? this;
             if (_demo) return true;
-            if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            if (!Kit.IsAdmin) { Dialogs.Error(o, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
             var errs = Tweaks.Revert(tw.Key);
             Labs.Set(tw.Key, Tweaks.Applied(tw.Key));
-            if (errs.Count > 0) { Dialogs.Error(this, I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요.") + "\n\n" + string.Join("\n", errs)); return false; }
+            if (errs.Count > 0) { Dialogs.Error(o, I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요.") + "\n\n" + string.Join("\n", errs)); return false; }
             Banner(I18n.F("🧪 {0}: 원래 값으로 되돌렸습니다. Windows 를 다시 시작하면 적용됩니다.", I18n.T(tw.Title)), ("닫기", () => Banner(null), false));
             return true;
         }
