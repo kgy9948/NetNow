@@ -27,6 +27,11 @@ namespace NetNow
         public string Remote => RemoteIp == null || RemotePort == 0 && (RemoteIp.Equals(IPAddress.Any) || RemoteIp.Equals(IPAddress.IPv6Any)) ? "" :
             (RemoteIp.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? "[" + RemoteIp + "]" : RemoteIp.ToString()) + ":" + RemotePort;
         public string Who => string.IsNullOrEmpty(Services) ? Process : Process + " (" + Services + ")";
+        /// <summary>같은 연결인지 (새로 고친 뒤에도 고른 줄을 그대로 두려고)</summary>
+        public override bool Equals(object o) => o is PortEntry x && x.Proto == Proto && x.Pid == Pid && x.LocalPort == LocalPort && x.RemotePort == RemotePort && Equals(x.LocalIp, LocalIp) && Equals(x.RemoteIp, RemoteIp);
+        public override int GetHashCode() => ((Proto ?? "").GetHashCode() * 31 + Pid) * 31 + LocalPort * 7 + RemotePort + (LocalIp?.GetHashCode() ?? 0) + (RemoteIp?.GetHashCode() ?? 0) * 3;
+        /// <summary>연결 하나를 가리키는 글 (새 연결 찾기 · 기록용)</summary>
+        public string Key => Proto + "|" + Pid + "|" + Local + "|" + Remote;
     }
 
     public static class Ports
@@ -55,7 +60,9 @@ namespace NetNow
 
         static int Port(uint netOrder) => ((int)(netOrder & 0xFF) << 8) | (int)((netOrder >> 8) & 0xFF);
 
-        public static List<PortEntry> All()
+        public static List<PortEntry> All() => All(true);
+        /// <summary>services = false 이면 svchost 안 서비스 이름(WMI, 느림)을 건너뜀 — 자주 도는 감시용</summary>
+        public static List<PortEntry> All(bool services)
         {
             var list = new List<PortEntry>();
             // TCP v4: state, localAddr, localPort, remoteAddr, remotePort, pid (6 × 4 바이트)
@@ -117,7 +124,7 @@ namespace NetNow
                     }
                 }
                 finally { Marshal.FreeHGlobal(t); }
-            Name(list);
+            Name(list, services);
             return list;
         }
 
@@ -154,9 +161,9 @@ namespace NetNow
             return d.ToDictionary(k => k.Key, v => string.Join(", ", v.Value.Take(3)) + (v.Value.Count > 3 ? " …" : ""));
         }
 
-        static void Name(List<PortEntry> list)
+        static void Name(List<PortEntry> list, bool services)
         {
-            var svc = ServicesByPid();
+            var svc = services ? ServicesByPid() : new Dictionary<int, string>();
             var names = new Dictionary<int, (string name, string path)>();
             foreach (var e in list)
             {
@@ -171,6 +178,27 @@ namespace NetNow
                 }
                 e.Process = np.name; e.Path = np.path;
                 if (svc.TryGetValue(e.Pid, out var s)) e.Services = s;
+            }
+        }
+
+        // ── 프로그램 끝내기 ──
+        static readonly string[] Critical = { "system", "registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "lsaiso", "svchost", "dwm", "fontdrvhost", "memory compression", "secure system", "mpdefendercoreservice", "msmpeng" };
+        /// <summary>끝내면 안 되는 프로그램이면 그 까닭, 끝내도 되면 null</summary>
+        public static string WhyNotKill(int pid, string name)
+        {
+            if (pid <= 4) return I18n.T("Windows 시스템은 끝낼 수 없습니다.");
+            if (pid == System.Diagnostics.Process.GetCurrentProcess().Id) return I18n.T("NetNow 자신입니다. 창을 닫으세요.");
+            if (Critical.Contains((name ?? "").ToLowerInvariant())) return I18n.F("{0} 은(는) Windows 가 꼭 필요로 하는 프로그램이라 끝내면 PC 가 멈추거나 다시 시작될 수 있습니다. 서비스라면 Windows '서비스' 관리에서 멈추세요.", name);
+            return null;
+        }
+        public static void Kill(int pid)
+        {
+            using (var p = System.Diagnostics.Process.GetProcessById(pid))
+            {
+                string n = p.ProcessName;
+                p.Kill();
+                p.WaitForExit(3000);
+                Kit.Log($"프로그램 끝냄: {n} (PID {pid})");
             }
         }
 

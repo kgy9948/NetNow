@@ -9,7 +9,10 @@ Windows 방화벽이 켜져 있는지, **어떤 프로그램이 어떤 포트를
 - 다른 기기에서 접속할 수 있는 포트: 모든 네트워크(0.0.0.0 · ::)에서 받는 프로그램과 그 프로그램을 허용하는 규칙
 - 포트 · 프로그램: TCP · UDP(IPv4 · IPv6) 받는 중인 포트와 연결, 프로그램 이름 · 경로 · 서비스(svchost 안의 서비스까지), 걸린 규칙 요약
 - 방화벽 규칙: 찾기 · 방향 · 차단만 · NetNow 가 만든 것 거르기, 새 규칙 · 고치기 · 켜기/끄기 · 지우기 (같은 이름 규칙이 여럿이어도 고른 규칙만 정확히)
-- 바로 만들기: '이 프로그램 차단'(나가는 · 들어오는), '이 포트 허용'
+- 바로 만들기: '이 프로그램 차단'(나가는 · 들어오는), '이 포트 허용', '상대 주소 차단'
+- 프로그램 끝내기 (Windows 핵심 프로그램은 거부), 상대 주소 이름(역방향 DNS), 자동 새로 고침 · 새 연결 강조, 목록 CSV 저장
+- 규칙 내보내기 · 가져오기 (JSON, 같은 규칙은 건너뜀)
+- 🧪 실험실 (기본 꺼짐): 새로 열린 포트 알림 · 연결 기록 · 일시 차단 · 차단된 연결 보기(보안 로그 5157)
 - CLI(`--json`) · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트 · 버그 리포트 · 문의 · 후원
 
 ## CLI
@@ -20,6 +23,9 @@ netnow rules --in --enabled [--search steam] [--json]
 netnow block "D:\Games\game.exe" --out      # 관리자
 netnow allow 25565                          # 관리자: 들어오는 TCP 25565 허용
 netnow disable "NetNow: allow TCP 25565"     # 관리자
+netnow export rules.json --mine              # 규칙 내보내기
+netnow import rules.json --dry-run           # 가져오기 시험 (관리자 없이도)
+netnow kill 1234                             # 프로그램 끝내기
 ```
 
 ## 앱 성격
@@ -36,4 +42,4 @@ netnow disable "NetNow: allow TCP 25565"     # 관리자
 `dotnet build NetNow.csproj -c Release` (.NET Framework 4.8). 방화벽은 Windows 의 HNetCfg.FwPolicy2, 포트는 IP 도우미(GetExtendedTcpTable · UdpTable).
 
 ## English
-NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program" and "allow this port" in one click. CLI with `--json`. MIT License.
+NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections). CLI with `--json`. MIT License.

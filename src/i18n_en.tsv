@@ -1,6 +1,6 @@
 # NetNow 영어 표 (한국어 → English)
 상태	Status
-포트 · 프로그램	Ports & programs
+포트 · 프로그램	Ports and programs
 방화벽 규칙	Firewall rules
 방화벽 상태	Firewall status
 지금 연결된 네트워크가 없습니다.	No network is connected right now.
@@ -35,7 +35,7 @@
 차단 규칙 있음	Has a block rule
 허용 규칙 {0}개	{0} allow rule(s)
 규칙 없음 (기본 동작)	No rule (default action)
-포트 · 프로그램 전체 보기	See all ports & programs
+포트 · 프로그램 전체 보기	See all ports and programs
 Windows 도구	Windows tools
 고급 보안이 포함된 Windows Defender 방화벽	Windows Defender Firewall with Advanced Security
 Windows 보안 › 방화벽	Windows Security › Firewall
@@ -113,3 +113,132 @@ Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 
 꺼짐	Off
 들어오는 연결	Incoming
 나가는 연결	Outgoing
+# 1.1.0
+실험실	Labs
+🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.	🧪 {0} temporary block rule(s) expired and were removed.
+원격 데스크톱 - 사용자 모드(TCP-In)	Remote Desktop - User Mode (TCP-In)
+방화벽 정보를 읽지 못했습니다: 	Could not read the firewall: 
+방화벽 설정	Firewall setting
+기본 동작 바꾸기	Change the default action
+'허용된 앱 목록에 있는 연결을 포함하여 들어오는 연결 모두 차단'이 켜져 있습니다.	'Block all incoming connections, including those in the list of allowed apps' is on.
+원격 이름	Remote name
+어떤 프로그램이 어떤 포트를 쓰는지. '받는 중'은 다른 기기의 접속을 기다리는 포트입니다. 새로 생긴 줄은 강조색으로 보입니다.	Which program uses which port. 'Listening' ports wait for connections from other devices. New rows are shown in the accent color.
+자동 새로 고침 끔	Auto refresh off
+2초마다 새로 고침	Refresh every 2 s
+5초마다 새로 고침	Refresh every 5 s
+10초마다 새로 고침	Refresh every 10 s
+주소 이름 찾기	Look up host names
+🧪 잠시 차단	🧪 Block for a while
+상대 주소 차단	Block remote address
+프로그램 끝내기	End program
+목록 저장	Save list
+새로 생김 {0}	{0} new
+{0} 새로 고침	refreshed {0}
+이 프로그램은 경로를 알 수 없어 프로그램 규칙을 만들 수 없습니다. '이 포트 허용' 처럼 포트 규칙을 쓰세요.	This program's path is unknown, so a program rule cannot be made. Use a port rule such as 'Allow this port'.
+들어오는 {0} {1} 포트를 허용하는 규칙을 만듭니다 ({2}). 같은 네트워크의 다른 기기가 이 포트로 접속할 수 있게 됩니다.	Creates a rule allowing incoming {0} port {1} ({2}). Other devices on the same network will be able to connect to this port.
+목록에서 상대 주소가 있는 연결을 고르세요 (보기를 '연결까지 모두'로 바꾸면 보입니다).	Pick a connection that has a remote address (switch the view to 'Including connections' to see them).
+{0}{1} 와(과)의 들어오고 나가는 연결을 모두 막는 규칙을 만듭니다. 같은 주소를 쓰는 다른 프로그램 · 웹사이트도 함께 막힐 수 있습니다.	Creates rules blocking all incoming and outgoing connections with {0}{1}. Other programs and websites using the same address may be blocked too.
+차단 규칙 만들기	Create block rule
+{0} (PID {1}) 을(를) 바로 끝냅니다. 저장하지 않은 작업은 사라집니다.	Ends {0} (PID {1}) right away. Unsaved work will be lost.
+이 프로그램은 서비스({0})입니다. Windows 가 곧 다시 시작할 수 있습니다.	This program is a service ({0}). Windows may restart it soon.
+끝내기	End
+목록에서 경로를 아는 프로그램을 고르세요.	Pick a program whose path is known.
+{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 NetNow 가 차단 규칙을 지웁니다 (NetNow 가 꺼져 있었다면 다음에 열 때).	Blocks incoming and outgoing connections of {0} for a while. When the time is up NetNow removes the block rules (or the next time it opens, if it was closed).
+15분	15 minutes
+1시간	1 hour
+3시간	3 hours
+8시간	8 hours
+일시 차단	Temporary block
+경로	Path
+{0}줄을 저장했습니다: {1}	Saved {0} rows: {1}
+복사	Copy
+내보내기	Export
+가져오기	Import
+규칙 만들기	Create rule
+규칙 켜기 · 끄기	Turn rules on or off
+\n\nWindows 기본 규칙이 들어 있습니다. 지우는 대신 '켜기 · 끄기'로 끄는 것을 권장합니다 (Windows 기본 규칙은 되살리기 어렵습니다).	\n\nThis includes built-in Windows rules. Turning them off with 'On / off' is recommended instead of deleting (built-in rules are hard to restore).
+규칙 지우기	Delete rules
+내보낼 규칙이 없습니다.	There are no rules to export.
+어떤 규칙을 파일로 내보낼까요?	Which rules should be exported to a file?
+고른 규칙 {0}개	{0} selected rule(s)
+목록에 보이는 규칙 {0}개	{0} rule(s) shown in the list
+규칙 파일을 읽지 못했습니다	Could not read the rule file
+파일에 가져올 규칙이 없습니다.	The file has no rules to import.
+규칙 {0}개를 가져옵니다 (허용 {1} · 차단 {2}). 이미 있는 같은 규칙 {3}개는 건너뜁니다.	Imports {0} rule(s) ({1} allow, {2} block). {3} identical rule(s) that already exist will be skipped.
+규칙 가져오기	Import rules
+규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.	Created {0} rule(s), skipped {1} identical rule(s).
+{0}개 실패:	{0} failed:
+그 프로그램 파일이 없습니다. 그래도 저장할까요?	That program file does not exist. Save anyway?
+🧪 {0} 이(가) 다른 기기에서 접속할 수 있는 {1} {2} 포트를 열었습니다.	🧪 {0} opened {1} port {2}, reachable from other devices.
+(외 {0}개)	(and {0} more)
+포트 보기	Show ports
+아직 다듬는 중인 기능을 먼저 써 볼 수 있습니다. 모두 기본으로 꺼져 있습니다.	Try features that are still being polished. All are off by default.
+⚠ 실험 기능	⚠ Experimental features
+실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	Experimental features may be unstable, and may change or disappear without notice. Turn them off if something goes wrong.
+켜기	On
+🧪 새로 열린 포트 알림	🧪 New open port alerts
+새로 열린 포트 알림	New open port alerts
+NetNow 창이 열려 있는 동안, 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 창 위에 알려 줍니다.	While NetNow is open, shows a notice at the top when a program opens a new port that other devices can reach.
+4초마다 살펴봅니다. 창을 닫으면 멈춥니다.	Checks every 4 seconds. Stops when the window is closed.
+🧪 연결 기록	🧪 Connection log
+연결 기록	Connection log
+NetNow 창이 열려 있는 동안 새로 맺어진 연결(시각 · 프로그램 · 상대 주소)을 모아 둡니다. 창을 닫으면 사라지니 필요하면 CSV 로 저장하세요.	While NetNow is open, collects new connections (time, program, remote address). The log is lost when the window closes, so save it as CSV if needed.
+기록 보기	View log
+CSV 저장	Save CSV
+새로 맺어진 연결 {0}개 (최근 것부터)	{0} new connection(s) (newest first)
+시각	Time
+기록	Log
+{0}개 모임	{0} collected
+🧪 일시 차단	🧪 Temporary block
+포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 NetNow 가 규칙을 지웁니다.	Adds '🧪 Block for a while' to the Ports and programs page. Blocks a program for 15 minutes to 8 hours; NetNow removes the rules when the time is up.
+모두 지금 풀기	Unblock all now
+지금 걸린 것	Active now
+관리자 권한이 없어 시간이 지나도 규칙을 지우지 못합니다.	Without administrator rights, rules cannot be removed when the time is up.
+없음	None
+일시 차단 풀기	Remove temporary blocks
+🧪 차단된 연결 보기	🧪 Blocked connections
+차단된 연결 보기	Blocked connections
+Windows 방화벽이 막은 연결을 보안 로그(이벤트 5157)에서 읽어 보여 줍니다. Windows 의 감사 기록이 켜져 있어야 쌓입니다.	Shows connections blocked by Windows Firewall, read from the Security log (event 5157). They are recorded only while Windows auditing is on.
+Windows 기록	Windows auditing
+켜짐 — 막힌 연결이 보안 로그에 쌓입니다	On — blocked connections are recorded in the Security log
+꺼짐 — 새로 막힌 연결은 기록되지 않습니다	Off — new blocked connections are not recorded
+알 수 없음 (관리자 권한 필요)	Unknown (administrator rights needed)
+차단 기록 보기	View blocked log
+Windows 기록 켜기	Turn on Windows auditing
+Windows 기록 끄기	Turn off Windows auditing
+보안 로그를 읽지 못했습니다 (관리자 권한 필요)	Could not read the Security log (administrator rights needed)
+🧪 차단된 연결	🧪 Blocked connections
+최근 {0}개 (최근 것부터)	Latest {0} (newest first)
+보낸 쪽	Source
+받는 쪽	Destination
+Windows 의 감사 정책(시스템 설정)을 바꿉니다: '필터링 플랫폼 연결'의 실패 기록을 켭니다.\n\n막힌 연결마다 보안 로그에 기록이 쌓여 로그가 빨리 커지고, 오래된 보안 기록이 먼저 밀려날 수 있습니다. 다 보면 여기서 끄세요.	Changes the Windows audit policy (a system setting): turns on failure auditing for 'Filtering Platform Connection'.\n\nEvery blocked connection adds an entry to the Security log, so it grows quickly and older security entries may be pushed out. Turn it off here when you are done.
+감사 정책을 바꾸지 못했습니다.	Could not change the audit policy.
+NetNow 실험실 '일시 차단': {0} 에 풀립니다	NetNow Labs 'Temporary block': lifted at {0}
+NetNow 규칙 파일이 아닙니다	Not a NetNow rule file
+시스템 유휴	System Idle
+Windows 시스템은 끝낼 수 없습니다.	The Windows system process cannot be ended.
+NetNow 자신입니다. 창을 닫으세요.	This is NetNow itself. Close the window instead.
+{0} 은(는) Windows 가 꼭 필요로 하는 프로그램이라 끝내면 PC 가 멈추거나 다시 시작될 수 있습니다. 서비스라면 Windows '서비스' 관리에서 멈추세요.	{0} is essential to Windows; ending it can freeze or restart the PC. If it is a service, stop it in Windows 'Services'.
+{0}개	{0}
+관리자 권한이 필요합니다 (관리자 터미널에서 실행)	Administrator rights are needed (run in an administrator terminal)
+프로그램 경로	program path
+규칙을 만들었습니다: {0}	Rule created: {0}
+규칙 이름	rule name
+그 이름의 규칙이 없습니다	There is no rule with that name
+같은 이름의 규칙이 {0}개 있습니다. 모두 바꾸려면 --all	There are {0} rules with that name. Use --all to change them all
+{0}개 처리했습니다	Done: {0}
+파일	file
+규칙 {0}개를 저장했습니다: {1}	Saved {0} rule(s): {1}
+(시험 — 바꾸지 않음) 	(dry run — nothing changed) 
+PID {0} 인 프로그램이 없습니다	There is no program with PID {0}
+{0} (PID {1}) 을(를) 끝냈습니다	Ended {0} (PID {1})
+알 수 없는 명령: {0}	Unknown command: {0}
+방화벽 켜짐 · 기본 동작 (프로필마다)	Firewall on/off and default actions (per profile)
+포트를 쓰는 프로그램 (--listen = 받는 중인 것만)	Programs using ports (--listen = listening only)
+차단 규칙 만들기 (관리자)	Create a block rule (administrator)
+허용 규칙 만들기 (관리자)	Create an allow rule (administrator)
+(관리자)	(administrator)
+규칙을 파일로 내보내기	Export rules to a file
+파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)	Import rules from a file, skipping identical ones (administrator)
+프로그램 끝내기 (Windows 핵심 프로그램은 거부)	End a program (refuses core Windows programs)
+status · ports · rules 를 JSON 으로	status, ports and rules as JSON

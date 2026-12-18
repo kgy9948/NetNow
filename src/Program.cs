@@ -95,6 +95,37 @@ namespace NetNow
                         Cli.Out(I18n.F("{0}개 처리했습니다", hits.Count));
                         return 0;
                     }
+                    case "export":
+                    {
+                        if (a.Count == 0) { Cli.Err($"netnow export <{I18n.T("파일")}.json> [--mine] [--in|--out] [--search x]"); return 2; }
+                        string find = Opt("--search");
+                        var list = Fw.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out) && (!argv.Contains("--mine") || r.Mine)
+                            && (find == null || r.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0 || r.App.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+                        RuleIo.Save(System.IO.Path.GetFullPath(a[0]), list);
+                        Cli.Out(I18n.F("규칙 {0}개를 저장했습니다: {1}", list.Count, System.IO.Path.GetFullPath(a[0])));
+                        return 0;
+                    }
+                    case "import":
+                    {
+                        bool dry = argv.Contains("--dry-run");
+                        if (!dry && !Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
+                        if (a.Count == 0) { Cli.Err($"netnow import <{I18n.T("파일")}.json> [--dry-run]"); return 2; }
+                        var inc = RuleIo.Load(a[0]);
+                        var res = RuleIo.Import(inc, Fw.Rules(), dry);
+                        Cli.Out((dry ? I18n.T("(시험 — 바꾸지 않음) ") : "") + I18n.F("규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.", res.added, res.skipped));
+                        foreach (var e in res.errors) Cli.Err(e);
+                        return res.errors.Count == 0 ? 0 : 1;
+                    }
+                    case "kill":
+                    {
+                        if (a.Count == 0 || !int.TryParse(a[0], out int pid)) { Cli.Err("netnow kill <PID>"); return 2; }
+                        string name; try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) name = p.ProcessName; } catch { Cli.Err(I18n.F("PID {0} 인 프로그램이 없습니다", pid)); return 1; }
+                        var why = Ports.WhyNotKill(pid, name);
+                        if (why != null) { Cli.Err(why); return 1; }
+                        Ports.Kill(pid);
+                        Cli.Out(I18n.F("{0} (PID {1}) 을(를) 끝냈습니다", name, pid));
+                        return 0;
+                    }
                     case "selftest": return SelfTest(Opt("--out"));
                     case "version": Cli.Out("NetNow " + Kit.Version); return 0;
                     case "help": case "-h": case "--help": case "/?": Help(); return 0;
@@ -153,6 +184,9 @@ namespace NetNow
             Cli.Out("  block <" + I18n.T("프로그램") + ".exe|" + I18n.T("포트") + "> [--in|--out] [--udp] [--name x]   " + I18n.T("차단 규칙 만들기 (관리자)"));
             Cli.Out("  allow <" + I18n.T("프로그램") + ".exe|" + I18n.T("포트") + "> [--in|--out] [--udp] [--name x]   " + I18n.T("허용 규칙 만들기 (관리자)"));
             Cli.Out("  enable|disable|delete <" + I18n.T("규칙 이름") + "> [--all]   " + I18n.T("(관리자)"));
+            Cli.Out("  export <" + I18n.T("파일") + ".json> [--mine] [--in|--out] [--search x]   " + I18n.T("규칙을 파일로 내보내기"));
+            Cli.Out("  import <" + I18n.T("파일") + ".json> [--dry-run]   " + I18n.T("파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)"));
+            Cli.Out("  kill <PID>                            " + I18n.T("프로그램 끝내기 (Windows 핵심 프로그램은 거부)"));
             Cli.Out("  --json   " + I18n.T("status · ports · rules 를 JSON 으로"));
         }
     }

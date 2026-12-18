@@ -26,6 +26,13 @@ namespace NetNow
             AddFillPage("ports", "포트 · 프로그램", "", BuildPorts);
             AddFillPage("rules", "방화벽 규칙", "", BuildRules);
             AddSettingsPage();
+            AddPage("labs", "실험실", "", BuildLabs);
+            if (!_demo && !DevShot.On)
+            {
+                StartWatch();
+                // 🧪 일시 차단: 꺼져 있던 동안 시간이 지난 규칙을 연 직후 정리
+                if (Labs.On(Labs.TempBlock) && Kit.IsAdmin) Shown += async (s, e) => { _lastClean = DateTime.Now; int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Fw.Rules()); } catch { return 0; } }); if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false)); };
+            }
             if (!Kit.IsAdmin && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 NetNow 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
         }
 
@@ -169,67 +176,182 @@ namespace NetNow
         Control BuildPorts()
         {
             var list = new TList();
-            list.Col("프로그램", 230).Col("PID", 70, 1).Col("프로토콜", 80).Col("로컬 주소", 200).Col("원격 주소", 200).Col("상태", 90).Col("방화벽 규칙", 200);
-            var page = ListPage("포트 · 프로그램", "어떤 프로그램이 어떤 포트를 쓰는지. '받는 중'은 다른 기기의 접속을 기다리는 포트입니다.", list, out var tools, out var status);
+            list.Col("프로그램", 220).Col("PID", 64, 1).Col("프로토콜", 76).Col("로컬 주소", 180).Col("원격 주소", 190).Col("원격 이름", 200).Col("상태", 84).Col("방화벽 규칙", 190);
+            var page = ListPage("포트 · 프로그램", "어떤 프로그램이 어떤 포트를 쓰는지. '받는 중'은 다른 기기의 접속을 기다리는 포트입니다. 새로 생긴 줄은 강조색으로 보입니다.", list, out var tools, out var status);
             var mode = new TCombo(220, I18n.T("받는 중인 포트만"), I18n.T("연결까지 모두"), I18n.T("다른 기기에서 접속 가능한 것만"));
             mode.SelectedIndex = (int)Kit.GetNum("ports.mode", 0);
-            var find = new TInput(200);
+            var find = new TInput(180);
+            int[] autoSec = { 0, 2, 5, 10 };
+            var auto = new TCombo(170, I18n.T("자동 새로 고침 끔"), I18n.T("2초마다 새로 고침"), I18n.T("5초마다 새로 고침"), I18n.T("10초마다 새로 고침"));
+            auto.SelectedIndex = Math.Max(0, Math.Min(3, (int)Kit.GetNum("ports.auto", 0)));
+            var names = new TCheck("주소 이름 찾기") { Checked = Kit.GetBool("ports.rdns", true) };
             var refresh = Btn("새로 고침", BtnKind.Primary);
             var block = Btn("이 프로그램 차단");
+            var temp = Btn("🧪 잠시 차단");
             var allow = Btn("이 포트 허용");
+            var blockIp = Btn("상대 주소 차단");
+            var kill = Btn("프로그램 끝내기");
             var rules = Btn("규칙 보기");
             var reveal = Btn("위치 열기");
-            tools.Controls.AddRange(new Control[] { mode, find, refresh, block, allow, rules, reveal });
-            List<PortEntry> data = null; List<FwRule> fw = null;
+            var csv = Btn("목록 저장");
+            tools.Controls.AddRange(new Control[] { mode, find, auto, names, refresh, block });
+            if (Labs.On(Labs.TempBlock)) tools.Controls.Add(temp);
+            tools.Controls.AddRange(new Control[] { allow, blockIp, kill, rules, reveal, csv });
+            List<PortEntry> data = null; List<FwRule> fw = null; HashSet<PortEntry> prev = null;
+            DateTime rulesAt = DateTime.MinValue; bool loading = false;
             void Fill()
             {
                 string q = find.Text.Trim();
-                var rows = new List<TRow>();
+                var rows = new List<TRow>(); int fresh = 0;
                 foreach (var x in data ?? new List<PortEntry>())
                 {
                     if (mode.SelectedIndex == 0 && !x.Listening) continue;
                     if (mode.SelectedIndex == 2 && !(x.Listening && x.AllInterfaces)) continue;
-                    if (q.Length > 0 && x.Who.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && !x.LocalPort.ToString().Contains(q) && x.Path.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    string rname = names.Checked && !_demo && x.Remote != "" ? Rdns.Name(x.RemoteIp) : "";
+                    if (q.Length > 0 && x.Who.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && !x.LocalPort.ToString().Contains(q) && x.Path.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0
+                        && x.Remote.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && rname.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     var rc = fw == null ? default : Ports.RulesFor(x.Path, fw);
                     string fwText = string.Join(" · ", new[] { rc.allowIn > 0 ? I18n.F("들어오는 허용 {0}", rc.allowIn) : null, rc.blockIn > 0 ? I18n.F("들어오는 차단 {0}", rc.blockIn) : null, rc.allowOut > 0 ? I18n.F("나가는 허용 {0}", rc.allowOut) : null, rc.blockOut > 0 ? I18n.F("나가는 차단 {0}", rc.blockOut) : null }.Where(s => s != null));
-                    var row = new TRow(x, x.Who, x.Pid.ToString(), x.Proto, x.Local, x.Remote, Ports.StateText(x.State), fwText).K(x.Who, x.Pid, x.Proto, x.LocalPort, x.Remote, x.State, fwText);
-                    if (rc.blockIn + rc.blockOut > 0) row.Fore = T.Cur.Warn;
+                    var row = new TRow(x, x.Who, x.Pid.ToString(), x.Proto, x.Local, x.Remote, rname, Ports.StateText(x.State), fwText).K(x.Who, x.Pid, x.Proto, x.LocalPort, x.Remote, rname, x.State, fwText);
+                    bool isNew = prev != null && !prev.Contains(x);
+                    if (isNew) fresh++;
+                    if (rc.blockIn + rc.blockOut > 0) row.Fore = T.Cur.Warn; else if (isNew) row.Fore = T.Cur.Accent;
                     rows.Add(row);
                 }
                 list.SetRows(rows);
-                status.Text = I18n.F("{0}개 · 프로그램 {1}개", rows.Count, rows.Select(r => ((PortEntry)r.Tag).Pid).Distinct().Count()) + (Kit.IsAdmin || _demo ? "" : "   ·   " + I18n.T("관리자 권한이 아니면 일부 프로그램 경로가 보이지 않습니다"));
+                status.Text = I18n.F("{0}개 · 프로그램 {1}개", rows.Count, rows.Select(r => ((PortEntry)r.Tag).Pid).Distinct().Count())
+                    + (fresh > 0 ? "   ·   " + I18n.F("새로 생김 {0}", fresh) : "")
+                    + (auto.SelectedIndex > 0 ? "   ·   " + I18n.F("{0} 새로 고침", DateTime.Now.ToString("HH:mm:ss")) : "")
+                    + (Kit.IsAdmin || _demo ? "" : "   ·   " + I18n.T("관리자 권한이 아니면 일부 프로그램 경로가 보이지 않습니다"));
             }
-            async void Load()
+            // full = 새로 고침 버튼 · 처음 (규칙도 다시 읽음). 자동 새로 고침은 포트만 (규칙은 30초마다)
+            async void Load(bool full = true)
             {
-                refresh.Enabled = false; status.Text = I18n.T("읽는 중…");
-                try { var r = await Task.Run(() => (PortList(), Rules())); data = r.Item1; fw = r.Item2; }
-                catch (Exception ex) { status.Text = ex.Message; }
+                if (loading) return;
+                loading = true;
+                if (full) { refresh.Enabled = false; status.Text = I18n.T("읽는 중…"); }
+                bool needRules = full || fw == null || (DateTime.Now - rulesAt).TotalSeconds > 30;
+                try
+                {
+                    var r = await Task.Run(() => (PortList(), needRules ? Rules() : null));
+                    if (data != null) prev = new HashSet<PortEntry>(data);
+                    data = r.Item1;
+                    if (r.Item2 != null) { fw = r.Item2; rulesAt = DateTime.Now; }
+                }
+                catch (Exception ex) { loading = false; if (!list.IsDisposed) { refresh.Enabled = true; status.Text = ex.Message; } return; }
+                loading = false;
                 if (list.IsDisposed) return;
                 refresh.Enabled = true; Fill();
             }
             PortEntry Sel() => list.SelectedRows.FirstOrDefault()?.Tag as PortEntry;
-            mode.SelectedIndexChanged += (s, e) => { Kit.Set("ports.mode", mode.SelectedIndex); Fill(); };
-            find.Box.TextChanged += (s, e) => Fill();
-            refresh.Click += (s, e) => Load();
-            reveal.Click += (s, e) => { var x = Sel(); if (x != null && File.Exists(x.Path)) Kit.Reveal(x.Path); };
-            rules.Click += (s, e) => { var x = Sel(); if (x == null) return; _ruleFilterApp = string.IsNullOrEmpty(x.Path) ? x.Process : Path.GetFileName(x.Path); ShowPage("rules"); };
-            block.Click += (s, e) =>
+            void ShowRules(PortEntry x) { if (x == null) return; _ruleFilterApp = string.IsNullOrEmpty(x.Path) ? x.Process : Path.GetFileName(x.Path); ShowPage("rules"); }
+            void Reveal(PortEntry x) { if (x != null && File.Exists(x.Path)) Kit.Reveal(x.Path); }
+            void BlockApp(PortEntry x)
             {
-                var x = Sel(); if (x == null) { Dialogs.Info(this, "목록에서 프로그램을 고르세요."); return; }
+                if (x == null) { Dialogs.Info(this, "목록에서 프로그램을 고르세요."); return; }
                 if (string.IsNullOrEmpty(x.Path) || x.Pid <= 4) { Dialogs.Info(this, "이 프로그램은 경로를 알 수 없어 프로그램 규칙을 만들 수 없습니다. '이 포트 허용' 처럼 포트 규칙을 쓰세요."); return; }
                 int which = Dialogs.Choose(this, I18n.F("{0} 의 인터넷 · 네트워크 연결을 막습니다.\n{1}", x.Process, x.Path), "나가고 들어오는 연결 모두 막기", "나가는 연결만 막기", "취소");
                 if (which < 0 || which == 2) return;
                 var dirs = which == 0 ? new[] { Dir.In, Dir.Out } : new[] { Dir.Out };
                 if (Try(() => { foreach (var d in dirs) Fw.Add(new FwRule { Name = $"NetNow: block {Path.GetFileName(x.Path)} ({(d == Dir.In ? "in" : "out")})", App = x.Path, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
-            };
-            allow.Click += (s, e) =>
+            }
+            void AllowPort(PortEntry x)
             {
-                var x = Sel(); if (x == null || !x.Listening) { Dialogs.Info(this, "목록에서 '받는 중'인 포트를 고르세요."); return; }
+                if (x == null || !x.Listening) { Dialogs.Info(this, "목록에서 '받는 중'인 포트를 고르세요."); return; }
                 bool udp = x.Proto.StartsWith("UDP");
                 if (!Dialogs.Confirm(this, I18n.F("들어오는 {0} {1} 포트를 허용하는 규칙을 만듭니다 ({2}). 같은 네트워크의 다른 기기가 이 포트로 접속할 수 있게 됩니다.", udp ? "UDP" : "TCP", x.LocalPort, x.Process), "허용 규칙 만들기")) return;
                 if (Try(() => Fw.Add(new FwRule { Name = $"NetNow: allow {(udp ? "UDP" : "TCP")} {x.LocalPort} ({x.Process})", Protocol = udp ? 17 : 6, LocalPorts = x.LocalPort.ToString(), App = x.Path, Direction = Dir.In, Allow = true }), "허용 규칙 만들기")) Load();
+            }
+            void BlockRemote(PortEntry x)
+            {
+                if (x == null || x.Remote == "" || Rdns.Skip(x.RemoteIp)) { Dialogs.Info(this, "목록에서 상대 주소가 있는 연결을 고르세요 (보기를 '연결까지 모두'로 바꾸면 보입니다)."); return; }
+                var ipa = x.RemoteIp.IsIPv4MappedToIPv6 ? x.RemoteIp.MapToIPv4() : x.RemoteIp;
+                string ip = ipa.ToString(), nm = _demo ? "" : Rdns.Name(x.RemoteIp);
+                if (!Dialogs.Confirm(this, I18n.F("{0}{1} 와(과)의 들어오고 나가는 연결을 모두 막는 규칙을 만듭니다. 같은 주소를 쓰는 다른 프로그램 · 웹사이트도 함께 막힐 수 있습니다.", ip, nm == "" ? "" : " (" + nm + ")"), "차단 규칙 만들기", "취소", true)) return;
+                if (Try(() => { foreach (var d in new[] { Dir.In, Dir.Out }) Fw.Add(new FwRule { Name = $"NetNow: block {ip} ({(d == Dir.In ? "in" : "out")})", Description = nm, RemoteAddresses = ip, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
+            }
+            void KillApp(PortEntry x)
+            {
+                if (x == null) { Dialogs.Info(this, "목록에서 프로그램을 고르세요."); return; }
+                var why = Ports.WhyNotKill(x.Pid, x.Process);
+                if (why != null) { Dialogs.Info(this, why); return; }
+                if (!Dialogs.Confirm(this, I18n.F("{0} (PID {1}) 을(를) 바로 끝냅니다. 저장하지 않은 작업은 사라집니다.", x.Process, x.Pid)
+                    + (string.IsNullOrEmpty(x.Services) ? "" : "\n\n" + I18n.F("이 프로그램은 서비스({0})입니다. Windows 가 곧 다시 시작할 수 있습니다.", x.Services))
+                    + (string.IsNullOrEmpty(x.Path) ? "" : "\n\n" + x.Path), "끝내기", "취소", true)) return;
+                if (_demo) return;
+                try { Ports.Kill(x.Pid); }
+                catch (Exception ex) { Kit.Log("프로그램 끝내기 실패: " + ex.GetBaseException().Message); Dialogs.Error(this, I18n.T("프로그램 끝내기") + " — " + ex.GetBaseException().Message); }
+                Load();
+            }
+            void TempBlockApp(PortEntry x)
+            {
+                if (x == null || string.IsNullOrEmpty(x.Path) || x.Pid <= 4) { Dialogs.Info(this, "목록에서 경로를 아는 프로그램을 고르세요."); return; }
+                var mins = new[] { 15, 60, 180, 480 };
+                int i = Dialogs.Pick(this, I18n.F("{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 NetNow 가 차단 규칙을 지웁니다 (NetNow 가 꺼져 있었다면 다음에 열 때).", x.Process), new[] { I18n.T("15분"), I18n.T("1시간"), I18n.T("3시간"), I18n.T("8시간") }, 1, I18n.T("🧪 잠시 차단"));
+                if (i < 0) return;
+                if (Try(() => TempBlock.Add(x.Path, mins[i]), "일시 차단")) Load();
+            }
+            void SaveCsv()
+            {
+                if (list.Rows.Count == 0) return;
+                using (var d = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "NetNow-ports-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    try
+                    {
+                        var sb = new System.Text.StringBuilder();
+                        sb.AppendLine(string.Join(",", list.Columns.Cast<ColumnHeader>().Select(c => Csv.Cell(c.Text)).Concat(new[] { Csv.Cell(I18n.T("경로")) })));
+                        foreach (var r in list.Rows) sb.AppendLine(string.Join(",", r.Cells.Select(Csv.Cell).Concat(new[] { Csv.Cell(((PortEntry)r.Tag).Path) })));
+                        File.WriteAllText(d.FileName, sb.ToString(), new System.Text.UTF8Encoding(true));
+                        status.Text = I18n.F("{0}줄을 저장했습니다: {1}", list.Rows.Count, d.FileName);
+                    }
+                    catch (Exception ex) { Dialogs.Error(this, ex.Message); }
+                }
+            }
+            mode.SelectedIndexChanged += (s, e) => { Kit.Set("ports.mode", mode.SelectedIndex); Fill(); };
+            find.Box.TextChanged += (s, e) => Fill();
+            refresh.Click += (s, e) => Load();
+            reveal.Click += (s, e) => Reveal(Sel());
+            rules.Click += (s, e) => ShowRules(Sel());
+            block.Click += (s, e) => BlockApp(Sel());
+            temp.Click += (s, e) => TempBlockApp(Sel());
+            allow.Click += (s, e) => AllowPort(Sel());
+            blockIp.Click += (s, e) => BlockRemote(Sel());
+            kill.Click += (s, e) => KillApp(Sel());
+            csv.Click += (s, e) => SaveCsv();
+            list.RowActivated += row => ShowRules(row.Tag as PortEntry);
+            list.RowMenu = row =>
+            {
+                if (!(row.Tag is PortEntry x)) return null;
+                var m = new ContextMenuStrip();
+                void It(string text, Action<PortEntry> a, bool on = true) { var i = m.Items.Add(I18n.T(text)); i.Enabled = on; i.Click += (s, e) => a(x); }
+                It("규칙 보기", ShowRules);
+                It("위치 열기", Reveal, File.Exists(x.Path));
+                m.Items.Add(new ToolStripSeparator());
+                It("이 프로그램 차단", BlockApp, !string.IsNullOrEmpty(x.Path));
+                if (Labs.On(Labs.TempBlock)) It("🧪 잠시 차단", TempBlockApp, !string.IsNullOrEmpty(x.Path));
+                It("이 포트 허용", AllowPort, x.Listening);
+                It("상대 주소 차단", BlockRemote, x.Remote != "" && !Rdns.Skip(x.RemoteIp));
+                m.Items.Add(new ToolStripSeparator());
+                It("프로그램 끝내기", KillApp, Ports.WhyNotKill(x.Pid, x.Process) == null);
+                m.Items.Add(new ToolStripSeparator());
+                var cp = m.Items.Add(I18n.T("복사")); cp.Click += (s, e) => { try { Clipboard.SetText(string.Join("\t", row.Cells) + (x.Path != "" ? "\t" + x.Path : "")); } catch { } };
+                return m;
             };
-            list.RowActivated += row => { if (!(row.Tag is PortEntry x)) return; _ruleFilterApp = string.IsNullOrEmpty(x.Path) ? x.Process : Path.GetFileName(x.Path); ShowPage("rules"); };
+
+            // 자동 새로 고침 · 주소 이름이 새로 오면 다시 그림 (조금씩 모아서)
+            var timer = new Timer();
+            timer.Tick += (s, e) => { if (!list.IsDisposed && Page == "ports") Load(false); };
+            void SetAuto() { timer.Stop(); int sec = autoSec[Math.Max(0, auto.SelectedIndex)]; if (sec > 0 && !_demo) { timer.Interval = sec * 1000; timer.Start(); } }
+            auto.SelectedIndexChanged += (s, e) => { Kit.Set("ports.auto", auto.SelectedIndex); SetAuto(); Fill(); };
+            bool dirty = false;
+            Action onName = () => dirty = true;
+            var nameTimer = new Timer { Interval = 800 };
+            nameTimer.Tick += (s, e) => { if (dirty && !list.IsDisposed && !loading) { dirty = false; Fill(); } };
+            Rdns.Resolved += onName; nameTimer.Start();
+            names.CheckedChanged += (s, e) => { Kit.Set("ports.rdns", names.Checked); Fill(); };
+            page.Disposed += (s, e) => { Rdns.Resolved -= onName; timer.Dispose(); nameTimer.Dispose(); };
+            SetAuto();
             Load();
             return page;
         }
@@ -248,7 +370,9 @@ namespace NetNow
             var edit = Btn("고치기");
             var toggle = Btn("켜기 · 끄기");
             var del = Btn("지우기");
-            tools.Controls.AddRange(new Control[] { dir, kind, find, add, edit, toggle, del });
+            var exp = Btn("내보내기");
+            var imp = Btn("가져오기");
+            tools.Controls.AddRange(new Control[] { dir, kind, find, add, edit, toggle, del, exp, imp });
             List<FwRule> data = null;
             void Fill()
             {
@@ -289,6 +413,43 @@ namespace NetNow
                 if (Try(() => { foreach (var r in sel) Fw.Remove(r); }, "규칙 지우기")) Load();
             };
             list.RowActivated += row => { if (!(row.Tag is FwRule o)) return; var r = EditRule(o); if (r != null && Try(() => Fw.Update(o, r), "규칙 고치기")) Load(); };
+            exp.Click += (s, e) =>
+            {
+                var vis = list.Rows.Select(x => (FwRule)x.Tag).ToList();
+                var sel = list.SelectedRows.Select(x => (FwRule)x.Tag).ToList();
+                if (vis.Count == 0) { Dialogs.Info(this, "내보낼 규칙이 없습니다."); return; }
+                var pick = vis;
+                if (sel.Count > 0)
+                {
+                    int c = Dialogs.Choose(this, "어떤 규칙을 파일로 내보낼까요?", I18n.F("고른 규칙 {0}개", sel.Count), I18n.F("목록에 보이는 규칙 {0}개", vis.Count), I18n.T("취소"));
+                    if (c < 0 || c == 2) return;
+                    if (c == 0) pick = sel;
+                }
+                using (var d = new SaveFileDialog { Filter = "NetNow JSON|*.json", FileName = "NetNow-rules-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".json" })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    try { RuleIo.Save(d.FileName, pick); status.Text = I18n.F("규칙 {0}개를 저장했습니다: {1}", pick.Count, d.FileName); Kit.Log($"규칙 내보내기: {pick.Count}개 → {d.FileName}"); }
+                    catch (Exception ex) { Dialogs.Error(this, ex.Message); }
+                }
+            };
+            imp.Click += (s, e) =>
+            {
+                if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                string file;
+                using (var d = new OpenFileDialog { Filter = "NetNow JSON|*.json|*.*|*.*" }) { if (d.ShowDialog(this) != DialogResult.OK) return; file = d.FileName; }
+                List<FwRule> inc;
+                try { inc = RuleIo.Load(file); } catch (Exception ex) { Dialogs.Error(this, I18n.T("규칙 파일을 읽지 못했습니다") + " — " + ex.Message); return; }
+                if (inc.Count == 0) { Dialogs.Info(this, "파일에 가져올 규칙이 없습니다."); return; }
+                var have = (data ?? new List<FwRule>()).ToList();
+                int dup = inc.Count(r => have.Any(x => RuleIo.Same(x, r)));
+                if (!Dialogs.Confirm(this, I18n.F("규칙 {0}개를 가져옵니다 (허용 {1} · 차단 {2}). 이미 있는 같은 규칙 {3}개는 건너뜁니다.", inc.Count, inc.Count(r => r.Allow), inc.Count(r => !r.Allow), dup)
+                    + "\n\n" + string.Join("\n", inc.Take(8).Select(r => "· " + r.Name)) + (inc.Count > 8 ? "\n…" : ""), "가져오기")) return;
+                (int added, int skipped, List<string> errors) res = (0, 0, new List<string>());
+                if (!Try(() => res = RuleIo.Import(inc, have, false), "규칙 가져오기")) return;
+                Dialogs.Info(this, I18n.F("규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.", res.added, res.skipped)
+                    + (res.errors.Count > 0 ? "\n\n" + I18n.F("{0}개 실패:", res.errors.Count) + "\n" + string.Join("\n", res.errors.Take(6)) : ""));
+                Load();
+            };
             Load();
             return page;
         }
@@ -338,6 +499,171 @@ namespace NetNow
                 };
             }, 560);
             return r == 0 ? result : null;
+        }
+
+        // ── 🧪 실험실 ──
+        readonly Watch _watch = new Watch();
+        Timer _watchTimer;
+        DateTime _lastClean = DateTime.MinValue;
+
+        /// <summary>실험실 기능용 감시 (4초마다). 켜진 실험 기능이 없으면 아무것도 하지 않음</summary>
+        void StartWatch()
+        {
+            _watchTimer = new Timer { Interval = 4000 };
+            _watchTimer.Tick += async (s, e) =>
+            {
+                bool la = Labs.On(Labs.ListenAlert), cl = Labs.On(Labs.ConnLog);
+                if (la || cl)
+                {
+                    var fresh = await _watch.Tick(la, cl);
+                    if (IsDisposed) return;
+                    if (la && fresh.Count > 0) AlertNewPorts(fresh);
+                }
+                else _watch.Reset();
+                if (Labs.On(Labs.TempBlock) && Kit.IsAdmin && (DateTime.Now - _lastClean).TotalSeconds >= 60)
+                {
+                    _lastClean = DateTime.Now;
+                    int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Fw.Rules()); } catch { return 0; } });
+                    if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false));
+                }
+            };
+            _watchTimer.Start();
+            FormClosed += (s, e) => _watchTimer.Dispose();
+        }
+
+        void AlertNewPorts(List<PortEntry> fresh)
+        {
+            var x = fresh[0];
+            Kit.Log("새로 열린 포트: " + string.Join(", ", fresh.Select(p => $"{p.Process} {p.Proto} {p.LocalPort}")));
+            Banner(I18n.F("🧪 {0} 이(가) 다른 기기에서 접속할 수 있는 {1} {2} 포트를 열었습니다.", x.Process, x.Proto.Replace("v6", ""), x.LocalPort) + (fresh.Count > 1 ? " " + I18n.F("(외 {0}개)", fresh.Count - 1) : ""),
+                ("포트 보기", () => { Banner(null); ShowPage("ports"); }, true), ("닫기", () => Banner(null), false));
+            if (Form.ActiveForm != this) Flash();
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct FLASHWINFO { public uint cbSize; public IntPtr hwnd; public uint dwFlags, uCount, dwTimeout; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool FlashWindowEx(ref FLASHWINFO fi);
+        void Flash()
+        {
+            try { var fi = new FLASHWINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(FLASHWINFO)), hwnd = Handle, dwFlags = 3 | 12 /* ALL | TIMERNOFG */, uCount = 5 }; FlashWindowEx(ref fi); } catch { }
+        }
+
+        /// <summary>표 하나를 보여 주는 창</summary>
+        void ShowTable(string title, string desc, string[] cols, int[] widths, List<string[]> rows)
+        {
+            Dialogs.Custom(this, title, desc, new[] { I18n.T("닫기") }, b =>
+            {
+                var l = new TList { Size = new Size(T.Dpi(856), T.Dpi(400)) };
+                for (int i = 0; i < cols.Length; i++) l.Col(cols[i], widths[i]);
+                l.SetRowHeight(26);
+                l.SetRows(rows.Select(r => new TRow(r, r)));
+                b.Body.Controls.Add(l);
+            }, 900);
+        }
+
+        bool _labBusy;
+        void BuildLabs(FlowLayoutPanel f)
+        {
+            Header(f, "실험실", "아직 다듬는 중인 기능을 먼저 써 볼 수 있습니다. 모두 기본으로 꺼져 있습니다.");
+            var warn = new TCard("⚠ 실험 기능");
+            Full(warn, L.Text("실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요."));
+            f.Controls.Add(warn);
+
+            TCard Lab(string key, string title, string desc, Func<bool> confirmOn = null)
+            {
+                var c = new TCard("🧪 " + title, desc);
+                var on = new TCheck("켜기") { Checked = Labs.On(key) };
+                on.CheckedChanged += (s, e) =>
+                {
+                    if (_labBusy) return;
+                    if (on.Checked && confirmOn != null && !confirmOn()) { _labBusy = true; on.Checked = false; _labBusy = false; return; }
+                    Labs.Set(key, on.Checked);
+                    Kit.Log($"실험실 {key}: {(on.Checked ? "켬" : "끔")}");
+                    BeginInvoke(new Action(RefreshPage));
+                };
+                Row(c, "사용", on);
+                f.Controls.Add(c);
+                return c;
+            }
+
+            // 1) 새로 열린 포트 알림
+            var la = Lab(Labs.ListenAlert, "새로 열린 포트 알림", "NetNow 창이 열려 있는 동안, 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 창 위에 알려 줍니다.");
+            if (Labs.On(Labs.ListenAlert)) Full(la, Sub("4초마다 살펴봅니다. 창을 닫으면 멈춥니다."));
+
+            // 2) 연결 기록
+            var cl = Lab(Labs.ConnLog, "연결 기록", "NetNow 창이 열려 있는 동안 새로 맺어진 연결(시각 · 프로그램 · 상대 주소)을 모아 둡니다. 창을 닫으면 사라지니 필요하면 CSV 로 저장하세요.");
+            if (Labs.On(Labs.ConnLog))
+            {
+                int n; lock (_watch.Log) n = _watch.Log.Count;
+                var view = Btn("기록 보기"); var save = Btn("CSV 저장"); var clear = Btn("지우기");
+                view.Click += (s, e) =>
+                {
+                    List<string[]> rows;
+                    lock (_watch.Log) rows = _watch.Log.AsEnumerable().Reverse().Select(c => new[] { c.Time.ToString("HH:mm:ss"), c.Process, c.Pid.ToString(), c.Proto, c.Remote, Rdns.Name(IPAddress.TryParse(c.RemoteIp, out var ip) ? ip : null), c.Path }).ToList();
+                    ShowTable(I18n.T("🧪 연결 기록"), I18n.F("새로 맺어진 연결 {0}개 (최근 것부터)", rows.Count), new[] { "시각", "프로그램", "PID", "프로토콜", "원격 주소", "원격 이름", "경로" }, new[] { 80, 150, 60, 70, 190, 200, 300 }, rows);
+                };
+                save.Click += (s, e) =>
+                {
+                    using (var d = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "NetNow-connections-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" })
+                        if (d.ShowDialog(this) == DialogResult.OK) try { _watch.SaveCsv(d.FileName); } catch (Exception ex) { Dialogs.Error(this, ex.Message); }
+                };
+                clear.Click += (s, e) => { lock (_watch.Log) _watch.Log.Clear(); RefreshPage(); };
+                Row(cl, "기록", L.Row(view, save, clear, L.Text(I18n.F("{0}개 모임", n), true)));
+            }
+
+            // 3) 일시 차단
+            var tb = Lab(Labs.TempBlock, "일시 차단", "포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 NetNow 가 규칙을 지웁니다.");
+            if (Labs.On(Labs.TempBlock))
+            {
+                var info = L.Text("읽는 중…", true);
+                var free = Btn("모두 지금 풀기"); free.Enabled = false;
+                Row(tb, "지금 걸린 것", L.Row(info, free));
+                if (!Kit.IsAdmin && !_demo) Full(tb, Sub("관리자 권한이 없어 시간이 지나도 규칙을 지우지 못합니다."));
+                List<FwRule> act = null;
+                Task.Run(() => { try { return TempBlock.Active(Rules()); } catch { return new List<FwRule>(); } }).ContinueWith(t =>
+                {
+                    if (info.IsDisposed) return;
+                    act = t.Result;
+                    info.Text = act.Count == 0 ? I18n.T("없음") : string.Join(" · ", act.Where(r => r.Direction == Dir.Out).Select(r => Path.GetFileName(r.App) + " ~" + TempBlock.Until(r)?.ToString("HH:mm")));
+                    free.Enabled = act.Count > 0;
+                }, TaskScheduler.FromCurrentSynchronizationContext());
+                free.Click += (s, e) => { if (act != null && Try(() => { foreach (var r in act) Fw.Remove(r); }, "일시 차단 풀기")) RefreshPage(); };
+            }
+
+            // 4) 차단된 연결 기록
+            var bl = Lab(Labs.BlockedLog, "차단된 연결 보기", "Windows 방화벽이 막은 연결을 보안 로그(이벤트 5157)에서 읽어 보여 줍니다. Windows 의 감사 기록이 켜져 있어야 쌓입니다.");
+            if (Labs.On(Labs.BlockedLog))
+            {
+                bool? audit = _demo ? false : BlockedLog.AuditOn();
+                Row(bl, "Windows 기록", L.Text(audit == true ? I18n.T("켜짐 — 막힌 연결이 보안 로그에 쌓입니다") : audit == false ? I18n.T("꺼짐 — 새로 막힌 연결은 기록되지 않습니다") : I18n.T("알 수 없음 (관리자 권한 필요)"), true));
+                var view = Btn("차단 기록 보기", BtnKind.Primary);
+                var setOn = Btn("Windows 기록 켜기"); var setOff = Btn("Windows 기록 끄기");
+                view.Click += async (s, e) =>
+                {
+                    view.Enabled = false;
+                    List<BlockedLog.Item> items = null; string err = null;
+                    try { items = _demo ? new List<BlockedLog.Item>() : await Task.Run(() => BlockedLog.Read(1000)); } catch (Exception ex) { err = ex.GetBaseException().Message; }
+                    if (view.IsDisposed) return;
+                    view.Enabled = true;
+                    if (err != null) { Dialogs.Error(this, I18n.T("보안 로그를 읽지 못했습니다 (관리자 권한 필요)") + " — " + err); return; }
+                    ShowTable(I18n.T("🧪 차단된 연결"), I18n.F("최근 {0}개 (최근 것부터)", items.Count), new[] { "시각", "프로그램", "방향", "프로토콜", "보낸 쪽", "받는 쪽" }, new[] { 130, 280, 70, 70, 170, 170 },
+                        items.Select(x => new[] { x.Time.ToString("MM-dd HH:mm:ss"), x.App, x.Dir, x.Proto, x.Source, x.Dest }).ToList());
+                };
+                setOn.Click += (s, e) =>
+                {
+                    if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                    if (!Dialogs.Confirm(this, "Windows 의 감사 정책(시스템 설정)을 바꿉니다: '필터링 플랫폼 연결'의 실패 기록을 켭니다.\n\n막힌 연결마다 보안 로그에 기록이 쌓여 로그가 빨리 커지고, 오래된 보안 기록이 먼저 밀려날 수 있습니다. 다 보면 여기서 끄세요.", "켜기", "취소", true)) return;
+                    if (!_demo && !BlockedLog.SetAudit(true)) Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다.");
+                    RefreshPage();
+                };
+                setOff.Click += (s, e) =>
+                {
+                    if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                    if (!_demo && !BlockedLog.SetAudit(false)) Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다.");
+                    RefreshPage();
+                };
+                Full(bl, L.Row(view, audit == true ? setOff : setOn));
+            }
         }
 
         public override IEnumerable<KeyValuePair<string, Action>> DevDialogs(string page)
