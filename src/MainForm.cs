@@ -568,6 +568,7 @@ namespace NetNow
             var warn = new TCard("⚠ 실험 기능");
             Full(warn, L.Text("실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요."));
             f.Controls.Add(warn);
+            RevertAllCard(f);
 
             TCard Lab(string key, string title, string desc, Func<bool> confirmOn = null)
             {
@@ -653,17 +654,147 @@ namespace NetNow
                 {
                     if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
                     if (!Dialogs.Confirm(this, "Windows 의 감사 정책(시스템 설정)을 바꿉니다: '필터링 플랫폼 연결'의 실패 기록을 켭니다.\n\n막힌 연결마다 보안 로그에 기록이 쌓여 로그가 빨리 커지고, 오래된 보안 기록이 먼저 밀려날 수 있습니다. 다 보면 여기서 끄세요.", "켜기", "취소", true)) return;
-                    if (!_demo && !BlockedLog.SetAudit(true)) Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다.");
+                    if (!_demo) { Tweaks.NoteAuditOn(audit == true); if (!BlockedLog.SetAudit(true)) Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다."); }
                     RefreshPage();
                 };
                 setOff.Click += (s, e) =>
                 {
                     if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
-                    if (!_demo && !BlockedLog.SetAudit(false)) Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다.");
+                    if (!_demo) { if (BlockedLog.SetAudit(false)) Tweaks.ForgetAudit(); else Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다."); }
                     RefreshPage();
                 };
                 Full(bl, L.Row(view, audit == true ? setOff : setOn));
             }
+
+            // 5) 연결 품질 측정
+            var qc = Lab(Labs.Quality, "연결 품질 측정", "ping 을 30번 보내 지연(평균 · 최소 · 최대) · 흔들림(지터) · 손실을 잽니다. 아래 시스템 튜닝을 켜기 전과 다시 시작한 뒤를 비교해 보세요.");
+            if (Labs.On(Labs.Quality)) QualityRows(qc);
+
+            // 6~8) 시스템 튜닝 (Windows 네트워크 설정을 바꿈)
+            foreach (var tw in Tweaks.All) TweakCard(f, tw);
+        }
+
+        void QualityRows(TCard qc)
+        {
+            var host = new TInput(220);
+            var saved = Kit.Get("lab.quality.host", "");
+            host.Box.Text = saved != "" ? saved : _demo ? "192.168.0.1" : Quality.Gateway();
+            var go = Btn("측정", BtnKind.Primary);
+            var res = L.Text("", true);
+            Row(qc, "대상", L.Row(host, go));
+            Row(qc, "결과", res);
+            var hist = Kit.Get("lab.quality.history", "");
+            if (hist != "") Full(qc, Sub(I18n.T("최근 측정") + "\n" + hist));
+            Full(qc, Sub("처음 값은 공유기(기본 게이트웨이) 주소 — 집 안 네트워크의 품질입니다. 인터넷까지 재려면 1.1.1.1 같은 주소를 넣으세요."));
+            go.Click += async (s, e) =>
+            {
+                string h = host.Box.Text.Trim();
+                if (h == "" || _demo) return;
+                Kit.Set("lab.quality.host", h);
+                go.Enabled = false;
+                try
+                {
+                    var r = await Quality.Measure(h, 30, i => { if (!res.IsDisposed) res.Text = I18n.F("측정 중… {0}/30", i); });
+                    var line = r.Time.ToString("MM-dd HH:mm") + "  " + r.Text;
+                    Kit.Set("lab.quality.history", string.Join("\n", new[] { line }.Concat(Kit.Get("lab.quality.history", "").Split('\n').Where(x => x != "")).Take(5)));
+                    Kit.Log("연결 품질: " + r.Text);
+                    if (!IsDisposed) RefreshPage();
+                }
+                catch (Exception ex) { if (!res.IsDisposed) { res.Text = I18n.T("측정하지 못했습니다") + " — " + ex.Message; go.Enabled = true; } }
+            };
+        }
+
+        /// <summary>시스템 튜닝 카드: 켤 때 경고 · 원래 값 백업, 끌 때 정확히 되돌림</summary>
+        void TweakCard(FlowLayoutPanel f, Tweak tw)
+        {
+            int n = Tweaks.AppliedCount(tw.Key);
+            if (!_demo && Labs.On(tw.Key) != (n > 0)) Labs.Set(tw.Key, n > 0);   // 백업 파일이 기준
+            var c = new TCard("🧪 " + I18n.T(tw.Title), I18n.T(tw.Desc));
+            var on = new TCheck("켜기") { Checked = n > 0 };
+            on.CheckedChanged += (s, e) =>
+            {
+                if (_labBusy) return;
+                bool want = on.Checked;
+                if (!(want ? TweakOn(tw) : TweakOff(tw))) { _labBusy = true; on.Checked = !want; _labBusy = false; return; }
+                BeginInvoke(new Action(RefreshPage));
+            };
+            Row(c, "사용", on);
+            Full(c, L.Color_(I18n.T("⚙ Windows 시스템 설정을 바꿉니다 — 켤 때 바꾸는 값을 보여 주고, 끄면 원래 값으로 돌아갑니다."), T.Cur.Warn));
+            if (n > 0) Row(c, "바뀐 값", L.Text(I18n.F("{0}개 · Windows 를 다시 시작해야 적용됩니다", n), true));
+            f.Controls.Add(c);
+        }
+
+        bool TweakOn(Tweak tw)
+        {
+            if (_demo) return false;
+            if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            List<(string where, string label, string now, string next)> pv;
+            try { pv = Tweaks.Preview(tw); } catch (Exception ex) { Dialogs.Error(this, ex.Message); return false; }
+            if (pv.Count == 0) { Dialogs.Error(this, "바꿀 대상이 없습니다 (켜져 있는 유선 · 무선 어댑터가 없음)"); return false; }
+            var list = string.Join("\n", pv.Take(10).Select(p => "• " + p.where + (p.label != "" ? "\n   " + p.label : "") + "\n   " + p.now + "  →  " + p.next))
+                + (pv.Count > 10 ? "\n" + I18n.F("(외 {0}개)", pv.Count - 10) : "");
+            var text = I18n.F("Windows 시스템 설정(레지스트리)을 바꿉니다: {0}", I18n.T(tw.Title))
+                + "\n\n" + I18n.T("바꾸는 값 (지금 → 새 값)") + "\n" + list
+                + "\n\n" + I18n.T("생길 수 있는 문제") + "\n" + I18n.T(tw.Risk)
+                + "\n\n" + I18n.T("되돌리는 법") + "\n" + I18n.F("이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). NetNow 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.", Tweaks.RestoreRegFile)
+                + "\n\n" + I18n.T("바뀐 값은 Windows 를 다시 시작해야 적용됩니다.");
+            if (Dialogs.Custom(this, I18n.T("⚠ 시스템 설정 변경"), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, null, 720) != 0) return false;
+            try
+            {
+                int n = Tweaks.Apply(tw);
+                Labs.Set(tw.Key, true);
+                Banner(I18n.F("🧪 {0}: 값 {1}개를 바꿨습니다. Windows 를 다시 시작하면 적용됩니다.", I18n.T(tw.Title), n), ("닫기", () => Banner(null), false));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Kit.Log("튜닝 실패 " + tw.Key + ": " + ex);
+                var errs = Tweaks.Revert(tw.Key);   // 반쯤 바뀐 것도 원래대로
+                Labs.Set(tw.Key, Tweaks.Applied(tw.Key));
+                Dialogs.Error(this, I18n.T("바꾸지 못해 원래 값으로 되돌렸습니다.") + " — " + ex.Message + (errs.Count > 0 ? "\n\n" + string.Join("\n", errs) : ""));
+                return false;
+            }
+        }
+
+        bool TweakOff(Tweak tw)
+        {
+            if (_demo) return true;
+            if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            var errs = Tweaks.Revert(tw.Key);
+            Labs.Set(tw.Key, Tweaks.Applied(tw.Key));
+            if (errs.Count > 0) { Dialogs.Error(this, I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요.") + "\n\n" + string.Join("\n", errs)); return false; }
+            Banner(I18n.F("🧪 {0}: 원래 값으로 되돌렸습니다. Windows 를 다시 시작하면 적용됩니다.", I18n.T(tw.Title)), ("닫기", () => Banner(null), false));
+            return true;
+        }
+
+        /// <summary>실험실 › 모두 되돌리기: 실험 기능을 모두 끄고, 실험실이 바꾼 Windows 설정을 원래대로, 일시 차단 규칙을 풂</summary>
+        void RevertAllCard(FlowLayoutPanel f)
+        {
+            var c = new TCard("↩ 모두 되돌리기", "실험 기능을 모두 끄고, 실험실이 바꾼 Windows 설정(네트워크 튜닝 · 감사 정책)을 바꾸기 전 값으로 돌리고, 일시 차단 규칙을 풉니다.");
+            var b = Btn("모두 되돌리기", BtnKind.Danger);
+            bool any = !_demo && Tweaks.AnyBackup();
+            Row(c, any ? I18n.T("되돌릴 시스템 설정 있음") : I18n.T("바뀐 시스템 설정 없음"), b);
+            if (any) Full(c, Sub(I18n.F("NetNow 를 지운 뒤에는 {0} 을(를) 실행하면 원래 값으로 돌아갑니다.", Tweaks.RestoreRegFile)));
+            b.Click += async (s, e) =>
+            {
+                if (_demo) return;
+                if (!Dialogs.Confirm(this, "실험 기능을 모두 끄고 실험실이 바꾼 Windows 설정을 원래 값으로 되돌립니다. 일시 차단 규칙도 지금 풉니다.", "모두 되돌리기", "취소", true)) return;
+                if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                b.Enabled = false;
+                var errs = await Task.Run(() =>
+                {
+                    var er = Tweaks.RevertAll();
+                    try { foreach (var r in TempBlock.Active(Fw.Rules())) Fw.Remove(r); } catch (Exception ex) { er.Add(I18n.T("일시 차단 풀기") + " — " + ex.Message); }
+                    return er;
+                });
+                foreach (var k in Labs.AllKeys) Labs.Set(k, Tweaks.Applied(k));
+                Kit.Log("실험실 모두 되돌리기: 오류 " + errs.Count);
+                if (IsDisposed) return;
+                if (errs.Count > 0) Dialogs.Error(this, I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요.") + "\n\n" + string.Join("\n", errs));
+                else Banner("실험실을 모두 되돌렸습니다. 네트워크 설정은 Windows 를 다시 시작하면 원래대로 적용됩니다.", ("닫기", () => Banner(null), false));
+                RefreshPage();
+            };
+            f.Controls.Add(c);
         }
 
         public override IEnumerable<KeyValuePair<string, Action>> DevDialogs(string page)

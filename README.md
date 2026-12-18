@@ -12,7 +12,8 @@ Windows 방화벽이 켜져 있는지, **어떤 프로그램이 어떤 포트를
 - 바로 만들기: '이 프로그램 차단'(나가는 · 들어오는), '이 포트 허용', '상대 주소 차단'
 - 프로그램 끝내기 (Windows 핵심 프로그램은 거부), 상대 주소 이름(역방향 DNS), 자동 새로 고침 · 새 연결 강조, 목록 CSV 저장
 - 규칙 내보내기 · 가져오기 (JSON, 같은 규칙은 건너뜀)
-- 🧪 실험실 (기본 꺼짐): 새로 열린 포트 알림 · 연결 기록 · 일시 차단 · 차단된 연결 보기(보안 로그 5157)
+- 🧪 실험실 (기본 꺼짐): 새로 열린 포트 알림 · 연결 기록 · 일시 차단 · 차단된 연결 보기(보안 로그 5157) · 연결 품질 측정
+- 🧪 ⚙ 시스템 튜닝 (Windows 설정을 바꿈, 켤 때 경고 · 원래 값 백업): 게임 · 원격 지연 줄이기(Nagle 끄기) · 멀티미디어 재생 중 네트워크 제한 풀기 · 네트워크 어댑터 절전 끄기 — '실험실 › 모두 되돌리기' 또는 `netnow labs revert` 로 정확히 원래대로
 - CLI(`--json`) · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트 · 버그 리포트 · 문의 · 후원
 
 ## CLI
@@ -42,4 +43,4 @@ netnow kill 1234                             # 프로그램 끝내기
 `dotnet build NetNow.csproj -c Release` (.NET Framework 4.8). 방화벽은 Windows 의 HNetCfg.FwPolicy2, 포트는 IP 도우미(GetExtendedTcpTable · UdpTable).
 
 ## English
-NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections). CLI with `--json`. MIT License.
+NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. MIT License.

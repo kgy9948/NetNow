@@ -126,6 +126,22 @@ namespace NetNow
                         Cli.Out(I18n.F("{0} (PID {1}) 을(를) 끝냈습니다", name, pid));
                         return 0;
                     }
+                    case "labs":
+                    {
+                        if (a.Count > 0 && a[0].ToLowerInvariant() == "revert")
+                        {
+                            if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
+                            var errs = Tweaks.RevertAll();
+                            foreach (var k in Labs.AllKeys) Labs.Set(k, Tweaks.Applied(k));
+                            foreach (var e in errs) Cli.Err(e);
+                            Cli.Out(errs.Count == 0 ? I18n.T("실험실을 모두 되돌렸습니다. 네트워크 설정은 Windows 를 다시 시작하면 원래대로 적용됩니다.") : I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요."));
+                            return errs.Count == 0 ? 0 : 1;
+                        }
+                        foreach (var k in new[] { Labs.ListenAlert, Labs.ConnLog, Labs.TempBlock, Labs.BlockedLog, Labs.Quality }) Cli.Out($"{(Labs.On(k) ? "●" : "○")} lab.{k}");
+                        foreach (var t in Tweaks.All) { int n = Tweaks.AppliedCount(t.Key); Cli.Out($"{(n > 0 ? "●" : "○")} lab.{t.Key}  ⚙ {I18n.T(t.Title)}{(n > 0 ? "  — " + I18n.F("바뀐 값 {0}개", n) : "")}"); }
+                        return 0;
+                    }
+                    case "selftest-tweaks": return Tweaks.SelfTest(s => Cli.Out(s));
                     case "selftest": return SelfTest(Opt("--out"));
                     case "version": Cli.Out("NetNow " + Kit.Version); return 0;
                     case "help": case "-h": case "--help": case "/?": Help(); return 0;
@@ -187,6 +203,7 @@ namespace NetNow
             Cli.Out("  export <" + I18n.T("파일") + ".json> [--mine] [--in|--out] [--search x]   " + I18n.T("규칙을 파일로 내보내기"));
             Cli.Out("  import <" + I18n.T("파일") + ".json> [--dry-run]   " + I18n.T("파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)"));
             Cli.Out("  kill <PID>                            " + I18n.T("프로그램 끝내기 (Windows 핵심 프로그램은 거부)"));
+            Cli.Out("  labs [revert]                         " + I18n.T("실험 기능 상태 · 실험실이 바꾼 Windows 설정을 모두 원래대로 (관리자)"));
             Cli.Out("  --json   " + I18n.T("status · ports · rules 를 JSON 으로"));
         }
     }

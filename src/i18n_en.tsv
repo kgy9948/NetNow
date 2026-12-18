@@ -242,3 +242,51 @@ PID {0} 인 프로그램이 없습니다	There is no program with PID {0}
 파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)	Import rules from a file, skipping identical ones (administrator)
 프로그램 끝내기 (Windows 핵심 프로그램은 거부)	End a program (refuses core Windows programs)
 status · ports · rules 를 JSON 으로	status, ports and rules as JSON
+게임 · 원격 지연 줄이기 (Nagle 끄기)	Lower game and remote latency (Nagle off)
+작은 패킷을 모았다 보내지 않고 바로 보내고, 받은 것도 바로 응답(ACK)하게 합니다. 온라인 게임 · 원격 데스크톱 · SSH 의 반응 지연이 줄 수 있습니다.	Sends small packets right away instead of batching them, and acknowledges (ACK) received data immediately. Can lower lag in online games, Remote Desktop and SSH.
+작은 패킷이 많아져 아주 느린 회선에서 큰 파일 전송이 조금 느려지거나 CPU 사용이 조금 늘 수 있습니다. 효과는 프로그램마다 다릅니다.	More small packets: on very slow links large transfers may get slightly slower, and CPU use may rise a little. The effect differs per program.
+멀티미디어 재생 중 네트워크 제한 풀기	Lift network throttling during media playback
+Windows 는 음악 · 영상을 재생하는 동안 소리가 끊기지 않게 네트워크 처리량을 일부러 줄입니다(초당 패킷 제한). 이 제한을 풀어 재생 중 다운로드 · 게임 속도를 지킵니다.	While music or video plays, Windows deliberately limits network throughput (packets per second) so audio doesn't stutter. This lifts the limit to keep downloads and games fast during playback.
+느린 PC 에서 큰 다운로드 중에 소리 · 영상이 끊길 수 있습니다. 그러면 끄세요.	On slow PCs, audio or video may stutter during big downloads. If so, turn it off.
+네트워크 어댑터 절전 끄기	Turn off network adapter power saving
+'전원을 절약하기 위해 컴퓨터가 이 장치를 끌 수 있음'을 꺼서, 한동안 쓰지 않거나 절전에서 깨어난 뒤 인터넷이 끊기거나 늦게 붙는 문제를 줄입니다.	Turns off 'Allow the computer to turn off this device to save power', so the connection drops less and reconnects faster after idle time or sleep.
+노트북은 배터리를 조금 더 씁니다. 어댑터 드라이버에 따라 효과가 없을 수 있습니다.	Laptops use slightly more battery. Depending on the adapter driver it may have no effect.
+바꿀 대상이 없습니다 (켜져 있는 유선 · 무선 어댑터가 없음)	Nothing to change (no wired or wireless adapter is up)
+바꿀 레지스트리 키가 없습니다	The registry keys to change don't exist
+(없음)	(none)
+{0}: 응답 없음 ({1}번 모두 손실)	{0}: no reply (all {1} lost)
+{0}: 평균 {1:0.#} ms · 최소 {2:0.#} · 최대 {3:0.#} · 흔들림 {4:0.#} ms · 손실 {5:0.#}%	{0}: avg {1:0.#} ms · min {2:0.#} · max {3:0.#} · jitter {4:0.#} ms · loss {5:0.#}%
+연결 품질 측정	Connection quality test
+ping 을 30번 보내 지연(평균 · 최소 · 최대) · 흔들림(지터) · 손실을 잽니다. 아래 시스템 튜닝을 켜기 전과 다시 시작한 뒤를 비교해 보세요.	Sends 30 pings and measures latency (avg, min, max), jitter and loss. Compare before turning on the system tweaks below and after restarting.
+측정	Test
+대상	Target
+결과	Result
+최근 측정	Recent tests
+처음 값은 공유기(기본 게이트웨이) 주소 — 집 안 네트워크의 품질입니다. 인터넷까지 재려면 1.1.1.1 같은 주소를 넣으세요.	The default is your router (default gateway): the quality of your local network. To measure up to the internet, enter an address such as 1.1.1.1.
+측정 중… {0}/30	Testing… {0}/30
+측정하지 못했습니다	Couldn't run the test
+⚙ Windows 시스템 설정을 바꿉니다 — 켤 때 바꾸는 값을 보여 주고, 끄면 원래 값으로 돌아갑니다.	⚙ Changes Windows system settings. Shows the exact values before turning on; turning off restores the original values.
+바뀐 값	Changed values
+{0}개 · Windows 를 다시 시작해야 적용됩니다	{0} · takes effect after restarting Windows
+Windows 시스템 설정(레지스트리)을 바꿉니다: {0}	This changes Windows system settings (registry): {0}
+바꾸는 값 (지금 → 새 값)	Values changed (current → new)
+생길 수 있는 문제	Possible problems
+되돌리는 법	How to undo
+이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). NetNow 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.	Turn this switch off or press 'Labs › Revert all' to restore the exact previous values (values that didn't exist are removed). If NetNow has been uninstalled, double-click {0}.
+바뀐 값은 Windows 를 다시 시작해야 적용됩니다.	Changes take effect after restarting Windows.
+⚠ 시스템 설정 변경	⚠ System setting change
+이해했고 켭니다	I understand, turn on
+🧪 {0}: 값 {1}개를 바꿨습니다. Windows 를 다시 시작하면 적용됩니다.	🧪 {0}: changed {1} value(s). Restart Windows to apply.
+바꾸지 못해 원래 값으로 되돌렸습니다.	Couldn't apply it, so the original values were restored.
+일부 값을 되돌리지 못했습니다. 다시 시도하세요.	Some values couldn't be restored. Try again.
+🧪 {0}: 원래 값으로 되돌렸습니다. Windows 를 다시 시작하면 적용됩니다.	🧪 {0}: original values restored. Restart Windows to apply.
+↩ 모두 되돌리기	↩ Revert all
+실험 기능을 모두 끄고, 실험실이 바꾼 Windows 설정(네트워크 튜닝 · 감사 정책)을 바꾸기 전 값으로 돌리고, 일시 차단 규칙을 풉니다.	Turns off every lab, restores the Windows settings Labs changed (network tweaks, audit policy) to their previous values, and lifts temporary blocks.
+모두 되돌리기	Revert all
+되돌릴 시스템 설정 있음	System settings to restore
+바뀐 시스템 설정 없음	No system settings changed
+NetNow 를 지운 뒤에는 {0} 을(를) 실행하면 원래 값으로 돌아갑니다.	After uninstalling NetNow, run {0} to restore the original values.
+실험 기능을 모두 끄고 실험실이 바꾼 Windows 설정을 원래 값으로 되돌립니다. 일시 차단 규칙도 지금 풉니다.	This turns off every lab and restores the Windows settings Labs changed. Temporary blocks are lifted now too.
+실험실을 모두 되돌렸습니다. 네트워크 설정은 Windows 를 다시 시작하면 원래대로 적용됩니다.	Labs fully reverted. Network settings return to normal after restarting Windows.
+바뀐 값 {0}개	{0} value(s) changed
+실험 기능 상태 · 실험실이 바꾼 Windows 설정을 모두 원래대로 (관리자)	Lab status; restore every Windows setting Labs changed (administrator)

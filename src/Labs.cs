@@ -59,7 +59,9 @@ namespace NetNow
 
     public static class Labs
     {
-        public const string ListenAlert = "listenAlert", ConnLog = "connLog", TempBlock = "tempBlock", BlockedLog = "blockedLog";
+        public const string ListenAlert = "listenAlert", ConnLog = "connLog", TempBlock = "tempBlock", BlockedLog = "blockedLog", Quality = "quality";
+        /// <summary>모든 실험 기능 키 ('모두 되돌리기'에서 끔)</summary>
+        public static string[] AllKeys => new[] { ListenAlert, ConnLog, TempBlock, BlockedLog, Quality }.Concat(Tweaks.All.Select(t => t.Key)).ToArray();
         public static bool On(string name) => Kit.GetBool("lab." + name, false);
         public static void Set(string name, bool on) => Kit.Set("lab." + name, on);
     }

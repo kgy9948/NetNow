@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18
+- 실험실 2차 (모두 기본 꺼짐):
+  - 🧪 **연결 품질 측정**: ping 30번으로 평균 · 최소 · 최대 지연, 흔들림(지터), 손실 — 최근 5번 기록 (튜닝 전후 비교용)
+  - 🧪 ⚙ **게임 · 원격 지연 줄이기 (Nagle 끄기)** — Windows 설정 변경: 켜져 있는 유선 · 무선 어댑터마다 `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{어댑터}` 의 `TcpAckFrequency=1` · `TCPNoDelay=1`
+  - 🧪 ⚙ **멀티미디어 재생 중 네트워크 제한 풀기** — Windows 설정 변경: `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile` 의 `NetworkThrottlingIndex=0xFFFFFFFF`
+  - 🧪 ⚙ **네트워크 어댑터 절전 끄기** — Windows 설정 변경: 어댑터 장치 키의 `PnPCapabilities` 에 0x18 ('전원 절약을 위해 장치 끄기' 해제)
+- 시스템 튜닝은 켤 때 바꿀 키 · 지금 값 → 새 값 · 생길 수 있는 문제 · 되돌리는 법을 보여 주고 '이해했고 켭니다'를 눌러야 켜집니다. 바꾸기 전에 원래 값을 `lab-backup.json` 에 적어 두고, 끄면 정확히 원래대로 (없던 값은 지움). 다시 시작해야 적용
+- **실험실 › 모두 되돌리기**: 실험 기능을 모두 끄고, 실험실이 바꾼 Windows 설정(네트워크 튜닝 · 감사 정책)을 원래대로, 일시 차단 규칙을 풂. CLI `netnow labs` · `netnow labs revert`. 앱을 지운 뒤에는 데이터 폴더의 `lab-restore.reg` 로 되돌릴 수 있음
+- '차단된 연결 보기'에서 켠 Windows 감사 기록도 원래 꺼져 있었다면 '모두 되돌리기'에서 끔
+
+---
+- Labs, round 2 (all off by default):
+  - 🧪 **Connection quality test**: 30 pings for average/min/max latency, jitter and loss; keeps the last 5 results (compare before/after tweaks)
+  - 🧪 ⚙ **Lower game and remote latency (Nagle off)** — changes Windows settings: `TcpAckFrequency=1` and `TCPNoDelay=1` under `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter}` for each active wired/wireless adapter
+  - 🧪 ⚙ **Lift network throttling during media playback** — changes Windows settings: `NetworkThrottlingIndex=0xFFFFFFFF` under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile`
+  - 🧪 ⚙ **Turn off network adapter power saving** — changes Windows settings: adds 0x18 to the adapter's `PnPCapabilities` (no 'turn off this device to save power')
+- System tweaks show the keys, current → new values, possible problems and how to undo, and only turn on after 'I understand, turn on'. Original values are saved to `lab-backup.json` first and restored exactly when turned off (values that didn't exist are removed). Restart to apply
+- **Labs › Revert all**: turns every lab off, restores Windows settings changed by Labs (network tweaks, audit policy) and lifts temporary blocks. CLI `netnow labs` and `netnow labs revert`. After uninstalling, `lab-restore.reg` in the data folder restores the original values
+- Windows auditing turned on from 'Blocked connections' is turned back off by 'Revert all' if it was off before
+
 ## 1.1.0 — 2026-12-18
 - 새 기능: 포트 · 프로그램에서 **프로그램 끝내기** (Windows 핵심 프로그램 · svchost 는 거부, 서비스면 한 번 더 알림), CLI `netnow kill <PID>`
 - 새 기능: **상대 주소 이름**(역방향 DNS) 열과 **상대 주소 차단** (그 주소와의 들어오고 나가는 연결을 막는 규칙)
