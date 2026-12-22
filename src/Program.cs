@@ -15,6 +15,8 @@ namespace NetNow
             {
                 Name = "NetNow", Repo = "kgy9948/NetNow", Brand = Color.FromArgb(0x6C, 0xA8, 0x1C),
                 DescKo = "방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리", DescEn = "Firewall status, ports by program and firewall rules",
+                UpdateKo = "만들어 둔 방화벽 규칙은 바뀌지 않습니다. NetNow 프로그램만 새 버전으로 바뀝니다.",
+                UpdateEn = "Your firewall rules are not changed. Only the NetNow program itself is updated.",
                 NeedsAdmin = true, ExtraThemes = false, Cli = true,
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
