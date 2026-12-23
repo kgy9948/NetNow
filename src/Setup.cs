@@ -38,7 +38,7 @@ namespace NetNow
         static string E(string ko, string en) => I18n.En ? en : ko;
         static string OnOff(string v) => v == "켬" ? E("켬", "On") : v == "끔" ? E("끔", "Off") : I18n.T(v);
         public const int Last = 5;
-        static readonly string[] Themes = { "auto", "light", "dark" }, Langs = { "auto", "ko", "en" }, Starts = { "home", "ports", "rules" };
+        static readonly string[] Themes = Kit.ThemeChoices, Langs = { "auto", "ko", "en" }, Starts = { "home", "ports", "rules" };
         static readonly string[] LangLabels = { "자동 (Windows 언어)", "한국어", "English" };
         static readonly string[] StartLabels = { "상태", "포트 · 프로그램", "방화벽 규칙" };
         static readonly string[] ModeLabels = { "받는 중인 포트만", "연결까지 모두", "다른 기기에서 접속 가능한 것만" };
@@ -84,7 +84,7 @@ namespace NetNow
 
             _stepper = new Panel { Dock = DockStyle.Top, Height = T.Fh(64), BackColor = t.Window };
             _stepper.Paint += PaintStepper;
-            _foot = new Panel { Dock = DockStyle.Bottom, Height = T.Fh(62), BackColor = t.Window, Padding = new Padding(T.Dpi(24), T.Dpi(14), T.Dpi(20), T.Dpi(14)) };
+            _foot = new Panel { Dock = DockStyle.Bottom, Height = Math.Max(T.Fh(62), T.Ch(32) + T.Dpi(30)), BackColor = t.Window, Padding = new Padding(T.Dpi(24), T.Dpi(14), T.Dpi(20), T.Dpi(14)) };
             _foot.Paint += (s, e) => { using (var p = new Pen(t.Border)) e.Graphics.DrawLine(p, 0, 0, _foot.Width, 0); };
             _content = new Panel { Dock = DockStyle.Fill, BackColor = t.Window };
             Controls.Add(_content); Controls.Add(_foot); Controls.Add(_stepper);
@@ -191,6 +191,12 @@ namespace NetNow
             s.SelectedIndexChanged += (o, e) => set(s.SelectedIndex);
             return s;
         }
+        TCombo ThemeCombo()
+        {
+            var c = new TCombo(280, Themes.Select(k => (object)I18n.T(Kit.ThemeLabel(k))).ToArray()) { SelectedIndex = _theme };
+            c.SelectedIndexChanged += (o, e) => _theme = c.SelectedIndex;
+            return c;
+        }
         static TCheck Check(string text, bool on, Action<bool> set)
         {
             var c = new TCheck(text) { Checked = on };
@@ -208,7 +214,7 @@ namespace NetNow
                 {
                     KitForm.Header(f, "NetNow 에 오신 것을 환영합니다", "몇 가지만 고르면 바로 쓸 수 있습니다. 지금 값이 골라져 있으니, 그대로 두려면 '다음'이나 '건너뛰기'를 누르세요.");
                     var c = new TCard(E("모양", "Appearance"), "화면 색과 언어");
-                    KitForm.Row(c, "테마", Seg(_theme, i => _theme = i, E("자동", "Auto"), "심플 라이트", "심플 다크"));
+                    KitForm.Row(c, "테마", ThemeCombo());
                     KitForm.Full(c, Sub("자동은 Windows 의 밝은/어두운 모드를 따라 심플 라이트 · 심플 다크로 바뀝니다."));
                     KitForm.Row(c, "언어", Seg(_lang, i => _lang = i, E("자동", "Auto"), "한국어", "English"));
                     KitForm.Full(c, Sub("자동은 Windows 언어를 따릅니다. 바꾸면 '다음'을 누를 때 창이 새 모양으로 다시 열립니다."));
@@ -409,7 +415,7 @@ namespace NetNow
         void CollectFocus()
         {
             _foc.Clear(); _fi = -1;
-            void Walk(Control c) { foreach (Control k in c.Controls) { if (k is TCheck || k is TSegment || k is TButton) { if (k.Enabled) _foc.Add(k); } else Walk(k); } }
+            void Walk(Control c) { foreach (Control k in c.Controls) { if (k is TCheck || k is TSegment || k is TCombo || k is TButton) { if (k.Enabled) _foc.Add(k); } else Walk(k); } }
             Walk(_page); Walk(_foot);
             foreach (var c in _foc)
                 if (c.Parent != null && _ringHooked.Add(c.Parent)) { var par = c.Parent; par.Paint += (s, e) => PaintRing(par, e.Graphics); }
@@ -448,9 +454,11 @@ namespace NetNow
                     if (c is TCheck ck) { if (ck.Radio) ck.Checked = true; else ck.Checked = !ck.Checked; return true; }
                     if (c is TButton bt) { InvokeOnClick(bt, EventArgs.Empty); return true; }
                     if (c is TSegment sg) { sg.SelectedIndex = (sg.SelectedIndex + 1) % (int)sg.Tag; return true; }
+                    if (c is TCombo cb) { cb.SelectedIndex = (cb.SelectedIndex + 1) % cb.Items.Count; return true; }
                     return true;
                 case Keys.Left: case Keys.Right:
                     if (c is TSegment s2) { int n = (int)s2.Tag; s2.SelectedIndex = Math.Max(0, Math.Min(n - 1, s2.SelectedIndex + (k == Keys.Right ? 1 : -1))); return true; }
+                    if (c is TCombo c2) { c2.SelectedIndex = Math.Max(0, Math.Min(c2.Items.Count - 1, c2.SelectedIndex + (k == Keys.Right ? 1 : -1))); return true; }
                     if (c is TCheck r2 && r2.Radio) { MoveFocus(k == Keys.Right ? 1 : -1); return true; }
                     return false;
                 case Keys.Up: case Keys.Down:
@@ -497,7 +505,7 @@ namespace NetNow
             string keep = Kit.Get("theme", "auto");
             try
             {
-                foreach (var th in new[] { "light", "dark" })
+                foreach (var th in new[] { "light", "dark", "claude-light" })
                 {
                     Kit.Set("theme", th); Kit.ApplyTheme();
                     for (int i = 0; i <= SetupWizard.Last; i++)

@@ -22,11 +22,11 @@ namespace NetNow
 
         public MainForm() : base(1180, 760)
         {
-            AddPage("home", "상태", "", BuildHome);
-            AddFillPage("ports", "포트 · 프로그램", "", BuildPorts);
-            AddFillPage("rules", "방화벽 규칙", "", BuildRules);
+            AddPage("home", "상태", "\uE9D9", BuildHome);
+            AddFillPage("ports", "포트 · 프로그램", "\uE968", BuildPorts);
+            AddFillPage("rules", "방화벽 규칙", "\uEA18", BuildRules);
             AddSettingsPage();
-            AddPage("labs", "실험실", "", BuildLabs);
+            AddPage("labs", "실험실", "\uE9CA", BuildLabs);
             if (!_demo && !DevShot.On)
             {
                 StartWatch();
@@ -96,7 +96,7 @@ namespace NetNow
                 R("Steam", Dir.In, true, @"C:\Program Files (x86)\Steam\steam.exe", 17, "27036"),
                 R("Discord", Dir.Out, true, @"C:\Users\user\AppData\Local\Discord\app-1.0.9\Discord.exe", 256, "*"),
                 R("NetNow: block game.exe (out)", Dir.Out, false, @"D:\Games\game.exe", 256, "*", grp: "NetNow"),
-                R("ServerNow", Dir.In, true, @"C:\Program Files\ServerNow\ServerNow.exe", 6, "8080", 6),
+                R("SNCNow", Dir.In, true, @"C:\Program Files\SNCNow\SNCNow.exe", 6, "8080", 6),
                 R("원격 데스크톱 - 사용자 모드(TCP-In)", Dir.In, true, @"%SystemRoot%\system32\svchost.exe", 6, "3389", 0x7FFFFFFF, false, "@FirewallAPI.dll,-28752"),
                 R("NetNow: allow TCP 25565", Dir.In, true, "", 6, "25565", 2, true, "NetNow"),
             };
@@ -104,7 +104,7 @@ namespace NetNow
                 new PortEntry { Proto = proto, LocalIp = IPAddress.Parse(ip), LocalPort = port, State = state, Pid = pid, Process = name, Path = path, Services = svc, RemoteIp = rip == null ? null : IPAddress.Parse(rip), RemotePort = rport };
             _dPorts = new List<PortEntry>
             {
-                P("TCP", "0.0.0.0", 8080, "LISTEN", 4120, "ServerNow", @"C:\Program Files\ServerNow\ServerNow.exe"),
+                P("TCP", "0.0.0.0", 8080, "LISTEN", 4120, "SNCNow", @"C:\Program Files\SNCNow\SNCNow.exe"),
                 P("TCP", "0.0.0.0", 25565, "LISTEN", 8812, "java", @"C:\Program Files\Java\bin\java.exe"),
                 P("UDP", "0.0.0.0", 27036, "", 2280, "steam", @"C:\Program Files (x86)\Steam\steam.exe"),
                 P("TCP", "127.0.0.1", 9222, "LISTEN", 3300, "chrome", @"C:\Program Files\Google\Chrome\Application\chrome.exe"),

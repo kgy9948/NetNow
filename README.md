@@ -37,11 +37,13 @@ netnow kill 1234                             # 프로그램 끝내기
 | 자동 실행 | X |
 | LauncherNow 실행 · 관리 · 업데이트 | O |
 | 자체 자동 업데이트 | O |
-| 추가 테마 · 클로드 테마 | X |
+| 추가 테마 · 클로드 에디션 | O · O |
 | CLI | O |
 
 ## 빌드
 `dotnet build NetNow.csproj -c Release` (.NET Framework 4.8). 방화벽은 Windows 의 HNetCfg.FwPolicy2, 포트는 IP 도우미(GetExtendedTcpTable · UdpTable).
 
 ## English
-NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, has a first-run setup wizard (appearance, startup, port view, network check, Labs; skippable, keyboard friendly, reopen from Settings), and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. MIT License.
+NetNow shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, has a first-run setup wizard (appearance, startup, port view, network check, Labs; skippable, keyboard friendly, reopen from Settings), and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. Themes: Auto, Simple light/dark, Light Plus / Dark Plus with palettes you can make and share, and Claude Edition light/dark with its own layout.
+
+MIT License.
