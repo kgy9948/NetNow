@@ -30,7 +30,7 @@ namespace NetNow
             var check = Btn("접속 확인"); var reset = Btn("규칙 되돌리기"); var conf = Btn("충돌 찾기"); var left = Btn("남은 규칙");
             tools.Controls.AddRange(new Control[] { refresh, open, copy, allow, block, setp, stop, check, reset, conf, left });
 
-            NowApps.Snapshot snap = null; var traffic = new Traffic(); DateTime rulesAt = DateTime.MinValue; bool loading = false, first = true;
+            NowApps.Snapshot snap = null; var traffic = new Traffic(); DateTime rulesAt = DateTime.MinValue; bool loading = false, again = false, first = true;
             List<Conflict> conflicts = new List<Conflict>(); List<Leftover> leftovers = new List<Leftover>();
 
             NowPort Port() => list.SelectedRows.FirstOrDefault()?.Tag as NowPort;
@@ -95,7 +95,7 @@ namespace NetNow
             }
             async void Load(bool full = true)
             {
-                if (loading) return;
+                if (loading) { again |= full; return; }   // 읽는 도중에 바꿨으면 끝난 뒤 규칙까지 다시 읽음
                 loading = true; if (full) { refresh.Enabled = false; if (snap == null) status.Text = I18n.T("읽는 중…"); }
                 bool rules = full || snap == null || (DateTime.Now - rulesAt).TotalSeconds > 30;
                 try
@@ -103,10 +103,11 @@ namespace NetNow
                     var r = await Task.Run(() => { var s = NowApps.Read(src, rules ? null : snap, traffic); NowApps.Remember(s, src); return (s, NowApps.Conflicts(s, src), NowApps.Leftovers(s, src)); });
                     snap = r.Item1; conflicts = r.Item2; leftovers = r.Item3; if (rules) rulesAt = DateTime.Now;
                 }
-                catch (Exception ex) { loading = false; if (!list.IsDisposed) { refresh.Enabled = true; status.Text = ex.GetBaseException().Message; } return; }
+                catch (Exception ex) { loading = again = false; if (!list.IsDisposed) { refresh.Enabled = true; status.Text = ex.GetBaseException().Message; } return; }
                 loading = false;
                 if (list.IsDisposed) return;
                 refresh.Enabled = true; Fill();
+                if (again) { again = false; Load(); }
             }
             bool Do(FwPlan plan, string what)
             {

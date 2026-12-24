@@ -261,7 +261,7 @@ namespace NetNow
             Kit.Log($"포트 바꾸기: {p.App.Name} {p.Proto} {p.Port} → {port}");
             if (!Wait(() => src.Ports().Any(e => e.Listening && e.LocalPort == port && e.Proto.StartsWith("UDP") == p.Udp && p.App.Owns(Ports.ExePath(e.Pid))), 10000))
                 return I18n.F("앱이 명령은 받았지만 {0} 번 포트가 아직 열리지 않았습니다. 앱을 다시 시작해야 할 수 있습니다.", port);
-            var mine = s.Rules.Where(r => MineFor(r, p)).ToList();
+            var mine = src.Rules().Where(r => MineFor(r, p)).ToList();
             if (mine.Count > 0 && src.CanEdit)
             {
                 var plan = new FwPlan { Remove = mine };
