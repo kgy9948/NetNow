@@ -108,7 +108,7 @@ namespace NetNow
             var signs = plan.Disable.Select(Sign).ToList();
             try
             {
-                foreach (var r in plan.Add) { src.Add(r); var x = r; undo.Push(() => src.Remove(x)); }
+                foreach (var r in plan.Add) { src.Add(r); var x = r; undo.Push(() => src.Remove(src.Rules().LastOrDefault(y => RuleIo.Same(y, x) && y.Description == x.Description) ?? x)); }   // 방화벽에 정말 들어간 규칙을 다시 찾아 지움
                 foreach (var r in plan.Enable) { src.SetEnabled(r, true); var x = r; undo.Push(() => src.SetEnabled(x, false)); }
                 foreach (var r in plan.Disable) { src.SetEnabled(r, false); var x = r; undo.Push(() => src.SetEnabled(x, true)); }
                 foreach (var r in plan.Remove) { var copy = r.Clone(); copy.Com = null; src.Remove(r); undo.Push(() => src.Add(copy)); }
