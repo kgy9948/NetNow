@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.0 (2026-12-24) — Now 앱 포트 · Ports of your Now apps
+- **Now 앱 화면**: 이 PC 에 설치했거나 그냥 실행한 Now 앱을 스스로 찾아, 앱마다 어떤 포트를 열었는지 보여 줍니다. 앱이 알려 주면 용도와 웹 주소도 나옵니다
+- **어디까지 닿는지**: 포트마다 이 PC · 집 네트워크 · 인터넷에서 접속할 수 있는지와 그 까닭(받는 주소, 방화벽 규칙, 공유기의 자동 포트 전달), 지금 접속한 기기와 오간 양
+- **허용 · 차단**: 처음 고른 값은 '같은 네트워크만'입니다. 바뀔 규칙을 먼저 보여 주고, 도중에 실패하면 처음대로 되돌립니다. 인터넷까지 여는 것은 한 번 더 묻습니다
+- **충돌 찾기**: 두 앱이 같은 포트를 쓰려 하거나, 다른 프로그램이 차지했거나, Windows(Hyper-V · WSL)가 미리 잡아 둔 포트를 찾아 비어 있는 번호를 알려 줍니다
+- **포트 바꾸기 · 앱에서 닫기**: 지원하는 앱은 NetNow 에서 바로. 앱에는 관리자 권한을 넘기지 않습니다
+- **접속 확인 · 남은 규칙 지우기**: 이 PC 안에서 접속해 보고, 지운 앱이 남긴 방화벽 규칙을 골라 지웁니다
+- 명령줄 `netnow apps` (`--json`)
+
+---
+- **Now apps page**: finds the Now apps on this PC, installed or portable, and lists the ports each one has open, with purpose and web address when the app provides them
+- **Who can reach it**: for every port, whether this PC, your home network and the internet can connect, and why (listening address, firewall rule, automatic forwarding on the router), plus connected devices and traffic
+- **Allow and block**: "same network only" is preselected. You see the rules that will change first, and a failure puts everything back. Opening to the internet asks once more
+- **Find conflicts**: two apps wanting one port, a port taken by another program, or one reserved by Windows (Hyper-V, WSL), with a free port to use instead
+- **Change port · Close in app**: right from NetNow for apps that support it. Apps are never given administrator rights
+- **Check access · Leftover rules**: try the connection from this PC, and pick which rules of removed apps to delete
+- Command line: `netnow apps` (`--json`)
+
 ## 1.6.0 (2026-12-24) — 새 테마 네 가지 · Four new themes
 - **라이트 플러스 · 다크 플러스**: 미리 만든 색 묶음을 고르거나 색 · 모서리 · 간격을 바꿔 나만의 팔레트로 저장하고, 코드로 주고받을 수 있습니다 (설정 › 화면)
 - **클로드 에디션 라이트 · 다크**: 방화벽 상태와 포트 표를 제목은 왼쪽, 내용은 오른쪽으로 나눠 보여 줍니다
