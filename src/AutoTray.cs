@@ -30,7 +30,7 @@ namespace NetNow
                 AutoStart.Check(this); if (a == null) return;
                 BeginInvoke(new Action(() =>
                 {
-                    if (IsDisposed) return; if (!a.Window) Hide();
+                    if (IsDisposed) return; if (!a.Window && !Kit.ShowAsked) Hide();
                     if (a.Notify) _tray.ShowBalloonTip(4000, "NetNow", I18n.F("{0} 을(를) 관리자 권한으로 켰습니다.", "NetNow"), ToolTipIcon.Info);
                     a = null;
                 }));
