@@ -40,7 +40,8 @@ def low():   # 임시 포트 범위 밖의 빈 포트
             except OSError: pass
 
 root = os.path.realpath(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp(prefix='netnow-apps-'))
-shutil.rmtree(root, ignore_errors=True); os.makedirs(root)
+if os.path.isdir(root) and os.listdir(root) and not {'sim', 'netnow'} <= set(os.listdir(root)): sys.exit('작업 폴더가 비어 있지 않습니다: ' + root)   # 남의 폴더를 지우지 않게
+shutil.rmtree(root, ignore_errors=True); os.makedirs(root, exist_ok=True)
 nn = os.path.join(root, 'netnow'); shutil.copytree(sys.argv[1], nn, ignore=shutil.ignore_patterns('data')); open(os.path.join(nn, 'portable.txt'), 'w').close()
 sim = os.path.join(root, 'sim'); os.makedirs(os.path.join(sim, 'ports'))
 csc = os.path.join(os.environ['WINDIR'], r'Microsoft.NET\Framework64\v4.0.30319\csc.exe')
