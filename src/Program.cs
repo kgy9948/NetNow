@@ -146,6 +146,8 @@ namespace NetNow
                         foreach (var t in Tweaks.All) { int n = Tweaks.AppliedCount(t.Key); Cli.Out($"{(n > 0 ? "●" : "○")} lab.{t.Key}  ⚙ {I18n.T(t.Title)}{(n > 0 ? "  — " + I18n.F("바뀐 값 {0}개", n) : "")}"); }
                         return 0;
                     }
+                    case "apps": return NowCli.Run(a);
+                    case "selftest-apps": return NowTests.Run(s => Cli.Out(s));
                     case "selftest-tweaks": return Tweaks.SelfTest(s => Cli.Out(s));
                     case "selftest": return SelfTest(Opt("--out"));
                     case "version": Cli.Out("NetNow " + Kit.Version); return 0;
@@ -208,8 +210,9 @@ namespace NetNow
             Cli.Out("  export <" + I18n.T("파일") + ".json> [--mine] [--in|--out] [--search x]   " + I18n.T("규칙을 파일로 내보내기"));
             Cli.Out("  import <" + I18n.T("파일") + ".json> [--dry-run]   " + I18n.T("파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)"));
             Cli.Out("  kill <PID>                            " + I18n.T("프로그램 끝내기 (Windows 핵심 프로그램은 거부)"));
+            NowCli.Help();
             Cli.Out("  labs [revert]                         " + I18n.T("실험 기능 상태 · 실험실이 바꾼 Windows 설정을 모두 원래대로 (관리자)"));
-            Cli.Out("  --json   " + I18n.T("status · ports · rules 를 JSON 으로"));
+            Cli.Out("  --json   " + I18n.T("status · ports · rules · apps 를 JSON 으로"));
         }
     }
 }

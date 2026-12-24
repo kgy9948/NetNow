@@ -20,6 +20,7 @@ namespace NetNow
         public Dir Direction = Dir.In;
         public bool Allow = true, Enabled = true;
         public int Profiles = 0x7FFFFFFF;    // 1 도메인 · 2 개인 · 4 공용
+        public string Package = "";          // 스토어 앱 규칙이면 그 앱의 SID (프로그램 경로가 비어 있어도 모든 프로그램 규칙이 아님)
         internal object Com;
 
         public bool Mine => Group == Fw.MyGroup;
@@ -112,7 +113,7 @@ namespace NetNow
             Protocol = I(r, "Protocol", 256), LocalPorts = S(r, "LocalPorts"), RemotePorts = S(r, "RemotePorts"),
             LocalAddresses = S(r, "LocalAddresses"), RemoteAddresses = S(r, "RemoteAddresses"),
             Direction = I(r, "Direction", 1) == 2 ? Dir.Out : Dir.In, Allow = I(r, "Action", 1) == 1, Enabled = B(r, "Enabled"),
-            Profiles = I(r, "Profiles", 0x7FFFFFFF), Com = r
+            Profiles = I(r, "Profiles", 0x7FFFFFFF), Package = S(r, "LocalAppPackageId"), Com = r
         };
 
         static void Write(object r, FwRule x, bool isNew)
