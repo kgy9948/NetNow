@@ -326,8 +326,8 @@ namespace NetNow
             var c = p.Clients.GroupBy(x => Where(x, n)).ToDictionary(g => g.Key, g => g.Select(x => x.RemoteIp.ToString()).Distinct().Count());
             int V(int k) => c.TryGetValue(k, out var v) ? v : 0;
             var parts = new List<string>();
-            if (V(2) > 0) parts.Add(I18n.F("인터넷 {0}", V(2)));
-            if (V(1) > 0) parts.Add(I18n.F("집 {0}", V(1)));
+            if (V(2) > 0) parts.Add(I18n.F("인터넷 {0}대", V(2)));
+            if (V(1) > 0) parts.Add(I18n.F("집 {0}대", V(1)));
             if (V(0) > 0) parts.Add(I18n.T("이 PC"));
             return string.Join(" · ", parts);
         }

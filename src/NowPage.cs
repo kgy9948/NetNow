@@ -19,7 +19,7 @@ namespace NetNow
         {
             var src = NowApps.Src;
             var list = new TList { Sortable = false };
-            list.Col("앱 · 용도", 216).Col("포트", 94).Col("집 네트워크", 86).Col("인터넷", 86).Col("접속 중", 104).Col("오가는 양", 150).Col("주소", 180);
+            list.Col("앱 · 용도", 200).Col("포트", 98).Col("집 네트워크", 104).Col("인터넷", 104).Col("접속 중", 104).Col("오가는 양", 136).Col("주소", 180);
             var page = ListPage("Now 앱", "이 PC 의 Now 앱이 연 포트와, 그 포트에 어디까지 닿는지 보여 줍니다. 앱은 스스로 찾습니다.", list, out var tools, out var status);
             var t = T.Cur;
             var detail = new Label { Dock = DockStyle.Bottom, Height = T.Fh(116), ForeColor = t.SubText, BackColor = t.Window, Padding = new Padding(T.Dpi(2), T.Dpi(8), 0, 0), AutoEllipsis = true, UseMnemonic = false };
@@ -78,8 +78,11 @@ namespace NetNow
                 var quiet = snap.Apps.Where(a => a.Ports.Count == 0 && a.Wishes.Count == 0).ToList();
                 if (quiet.Count > 0) rows.Add(new TRow(null, I18n.F("받는 포트가 없는 앱 {0}개", quiet.Count)) { Header = true });
                 foreach (var a in quiet) rows.Add(new TRow(a, "    " + a.Name + (a.Version == "" ? "" : "  " + a.Version), "", a.Running ? I18n.T("켜져 있음") : I18n.T("꺼져 있음")) { Fore = t.SubText });
+                var was = App();
                 list.SetRows(rows);
-                if (first && rows.Count > 1) { first = false; int k = rows.FindIndex(r => r.Tag is NowPort); if (k >= 0) list.SelectedIndices.Add(k); }
+                var last = list.Columns[6]; last.Width = Math.Max(T.Dpi(140), list.ClientSize.Width - list.Columns.Cast<ColumnHeader>().Take(6).Sum(c => c.Width) - 1);   // 세로 막대가 생긴 만큼 줄임
+                // 처음에는 첫 포트, 고른 포트가 사라졌으면(번호를 바꿈) 같은 앱의 포트를 고름
+                if (list.SelectedIndices.Count == 0 && (first || was != null)) { first = false; int k = rows.FindIndex(r => r.Tag is NowPort p && (was == null || p.App.Equals(was))); if (k < 0 && was != null) k = rows.FindIndex(r => was.Equals(r.Tag)); if (k >= 0) list.SelectedIndices.Add(k); }
                 int bad = conflicts.Count(c => c.Serious);
                 conf.Text = conflicts.Count == 0 ? I18n.T("충돌 찾기") : I18n.F("충돌 {0}", conflicts.Count); conf.Fit();
                 left.Text = leftovers.Count == 0 ? I18n.T("남은 규칙") : I18n.F("남은 규칙 {0}", leftovers.Count); left.Fit();

@@ -24,8 +24,8 @@ namespace NetNow
             if (args.Length >= 2 && args[0] == "--selftest-setup") return SetupDev.SelfTest(args);
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
-            if (Kit.ElevateIfNeeded(args)) return 0;
-            if (!Kit.SingleInstance()) return 0;
+            // 시험용 가짜 방화벽(NETNOW_SIM)이면 권한을 묻지 않음 — 관리자가 아니라 이 PC 의 규칙은 바꿀 수 없음
+            if (!NowApps.Src.Simulated && (Kit.ElevateIfNeeded(args) || !Kit.SingleInstance())) return 0;
             SetupWizard.CheckFirstRun();
             Kit.RunGui(() => new MainForm());
             return 0;
