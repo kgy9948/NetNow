@@ -38,9 +38,9 @@ namespace NetNow
         static string E(string ko, string en) => I18n.En ? en : ko;
         static string OnOff(string v) => v == "켬" ? E("켬", "On") : v == "끔" ? E("끔", "Off") : I18n.T(v);
         public const int Last = 5;
-        static readonly string[] Themes = Kit.ThemeChoices, Langs = { "auto", "ko", "en" }, Starts = { "home", "ports", "rules" };
+        static readonly string[] Themes = Kit.ThemeChoices, Langs = { "auto", "ko", "en" }, Starts = { "home", "ports", "apps", "rules" };
         static readonly string[] LangLabels = { "자동 (Windows 언어)", "한국어", "English" };
-        static readonly string[] StartLabels = { "상태", "포트 · 프로그램", "방화벽 규칙" };
+        static readonly string[] StartLabels = { "상태", "포트 · 프로그램", "Now 앱", "방화벽 규칙" };
         static readonly string[] ModeLabels = { "받는 중인 포트만", "연결까지 모두", "다른 기기에서 접속 가능한 것만" };
         static readonly string[] AutoLabels = { "끔", "2초", "5초", "10초" };
         static string[] AutoShown => new[] { E("끔", "Off"), "2초", "5초", "10초" };

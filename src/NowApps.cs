@@ -45,6 +45,8 @@ namespace NetNow
         public List<int> Pids = new List<int>();
         public List<NowPort> Ports = new List<NowPort>();
         public List<PortApp> Files = new List<PortApp>();
+        /// <summary>앱이 쓰려고 하지만 열지 못한 포트 (다른 프로그램이 차지했거나 Windows 가 잡아 둠)</summary>
+        public List<NowPort> Wishes = new List<NowPort>();
         public bool Running => Pids.Count > 0;
         public override bool Equals(object o) => o is NowApp a && a.Id == Id;
         public override int GetHashCode() => Id.GetHashCode();
@@ -77,6 +79,9 @@ namespace NetNow
         /// <summary>null = 공유기가 알려 주지 않음 · 아직 묻지 않음</summary>
         List<Mapping> Mappings();
         bool Ours(string exe);
+        bool Exists(string file);
+        /// <summary>앱이 쓴 포트 알림 (확인한 것만)</summary>
+        List<PortApp> Files(Func<int, string> exeOf, ICollection<string> owned);
         void Add(FwRule r); void Remove(FwRule r); void SetEnabled(FwRule r, bool on);
         string Get(string key); void Set(string key, string value);
     }
@@ -138,6 +143,9 @@ namespace NetNow
             string k; try { k = exe + "|" + File.GetLastWriteTimeUtc(exe).Ticks; } catch { return false; }
             lock (_ours) { if (!_ours.TryGetValue(k, out var b)) _ours[k] = b = PortFile.IsOurs(exe); return b; }
         }
+
+        public bool Exists(string file) => File.Exists(file);
+        public List<PortApp> Files(Func<int, string> exeOf, ICollection<string> owned) => PortFile.Read(exeOf, owned);
 
         public NetInfo Net() => ReadNet();
         static NetInfo ReadNet()
@@ -274,11 +282,12 @@ namespace NetNow
 
             var exes = procs.GroupBy(p => p.pid).ToDictionary(g => g.Key, g => g.First().exe);
             var owned = new HashSet<string>(s.All.Where(e => e.Listening).Select(e => PortFile.Key(e.Proto.StartsWith("UDP") ? "udp" : "tcp", e.LocalPort, e.Pid)));
-            var files = PortFile.Read(pid => exes.TryGetValue(pid, out var x) ? x : "", owned);
+            var files = src.Files(pid => exes.TryGetValue(pid, out var x) ? x : "", owned);
             foreach (var a in s.Apps)
             {
                 var pids = new HashSet<int>(a.Pids);
                 a.Files = files.Where(f => pids.Contains(f.Pid)).ToList();
+                foreach (var f in a.Files) foreach (var i in f.Ports.Where(i => !i.Owned)) a.Wishes.Add(new NowPort { App = a, File = f, Info = i, Udp = i.Proto == "udp", Port = i.Port, Pid = f.Pid, Exe = f.Exe });
                 foreach (var g in s.All.Where(e => e.Listening && pids.Contains(e.Pid)).GroupBy(e => (udp: e.Proto.StartsWith("UDP"), e.LocalPort, e.Pid)))
                 {
                     var p = new NowPort { App = a, Udp = g.Key.udp, Port = g.Key.LocalPort, Pid = g.Key.Pid, Exe = exes.TryGetValue(g.Key.Pid, out var x) ? x : a.Exe, Listen = g.ToList() };

@@ -33,7 +33,7 @@ namespace NetNow
             // 고를 포트: --port (와 --udp), 없으면 앱의 모든 포트
             List<NowPort> Pick(NowApp x)
             {
-                var l = x.Ports.ToList();
+                var l = sub == "setport" ? x.Ports.Concat(x.Wishes).ToList() : x.Ports.ToList();   // 열지 못한 포트도 바꿀 수 있음
                 if (port != null) { if (!int.TryParse(port, out int n)) { Cli.Err(I18n.T("1 ~ 65535 사이의 번호를 넣으세요.")); return null; } l = l.Where(p => p.Port == n && p.Udp == udp).ToList(); }
                 else if (udp) l = l.Where(p => p.Udp).ToList();
                 if (l.Count == 0) Cli.Err(I18n.F("{0} 이(가) 받고 있는 그런 포트가 없습니다.", x.Name));

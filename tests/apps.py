@@ -106,7 +106,7 @@ try:
     st = run(other, low(), '-'); time.sleep(.3); c, o, e = cli('conflicts'); ok(c == 0 and o == [], 'no conflict', o)
     sp = low(); st2 = run(other, sp, '-'); until(lambda: listens(sp)); b = run(beta, sp, note('beta')); until(lambda: os.path.exists(note('beta')))
     c, o, e = cli('conflicts'); ok(c == 3 and len(o) == 1 and o[0]['kind'] == 'taken' and o[0]['app'] == 'beta' and o[0]['port'] == sp and o[0]['freePort'] > sp, 'an app that could not open its port is a conflict with a free port to use', (c, o))
-    c, o, e = cli('setport', 'beta', low()); ok(c == 1, 'a port that is not open cannot be changed', o)
+    n2 = o[0]['freePort']; c, o, e = cli('setport', 'beta', n2); ok(c == 0 and listens(n2) and cli('conflicts')[1] == [], 'the conflict is solved with the free port', o)
     # 접속 확인
     c, o, e = cli('check', 'alpha'); ok(c == 0 and [t['ok'] for t in o[0]['steps']][:2] == [True, True] and o[0]['steps'][-1]['ok'] is False, 'check: open here, not from other devices', o)
     # 멈추기 · 되돌리기 · 남은 규칙

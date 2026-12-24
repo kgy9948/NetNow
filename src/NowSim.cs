@@ -34,6 +34,9 @@ namespace NetNow
         public List<(int from, int to)> Reserved(bool udp) => Res;
         public List<Mapping> Mappings() => Maps;
         public virtual bool Ours(string exe) => true;
+        public Func<string, bool> There = File.Exists; public List<PortApp> Notes = new List<PortApp>();
+        public bool Exists(string file) => There(file);
+        public virtual List<PortApp> Files(Func<int, string> exeOf, ICollection<string> owned) { foreach (var a in Notes) foreach (var p in a.Ports) p.Owned = owned.Contains(PortFile.Key(p.Proto, p.Port, a.Pid)); return Notes; }
         public virtual void Add(FwRule r) { Step(); RuleList.Add(r); }
         public virtual void Remove(FwRule r) { Step(); if (!RuleList.Remove(r)) throw new InvalidOperationException("no such rule"); }
         public virtual void SetEnabled(FwRule r, bool on) { Step(); r.Enabled = on; }
@@ -71,6 +74,7 @@ namespace NetNow
 
         // 시험 폴더 안의 프로그램만 (이 PC 에서 도는 다른 앱이 시험 결과에 섞이지 않게)
         public override bool Ours(string exe) => PortFile.IsOurs(exe);
+        public override List<PortApp> Files(Func<int, string> exeOf, ICollection<string> owned) => PortFile.Read(exeOf, owned);
         public override List<(int pid, string exe)> Processes() => System.Diagnostics.Process.GetProcesses().Select(p => { using (p) return (p.Id, NetNow.Ports.ExePath(p.Id)); }).Where(x => NowApps.Inside(x.Item2, _dir)).ToList();
         public override List<PortEntry> Ports() => NetNow.Ports.All(false).Where(e => NowApps.Inside(e.Path, _dir)).ToList();
     }

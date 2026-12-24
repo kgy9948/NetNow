@@ -28,7 +28,7 @@ namespace NetNow
     }
 
     /// <summary>문제 하나와 권하는 빈 포트</summary>
-    public sealed class Conflict { public string Kind = "", Text = ""; public NowApp App; public bool Udp; public int Port, Free; public bool Serious; }
+    public sealed class Conflict { public string Kind = "", Text = ""; public NowApp App; public bool Udp; public int Port, Free; public bool Serious; public NowPort Wish; }
     /// <summary>지운 앱이 남긴 규칙. Sure = 우리 앱의 규칙이 확실함</summary>
     public sealed class Leftover { public FwRule Rule; public bool Sure; public string Why = ""; }
 
@@ -159,7 +159,7 @@ namespace NetNow
             {
                 if (string.IsNullOrEmpty(r.App) || !string.IsNullOrEmpty(r.Package) || r.Group.StartsWith("@")) continue;
                 string f = r.AppFull;
-                try { if (!Path.IsPathRooted(f) || f.StartsWith(@"\\") || File.Exists(f) || !Directory.Exists(Path.GetPathRoot(f))) continue; } catch { continue; }   // 빠져 있는 드라이브의 앱은 지운 앱이 아님
+                try { if (!Path.IsPathRooted(f) || f.StartsWith(@"\\") || src.Exists(f) || !Directory.Exists(Path.GetPathRoot(f))) continue; } catch { continue; }   // 빠져 있는 드라이브의 앱은 지운 앱이 아님
                 var was = seen.FirstOrDefault(x => !TooWide(x.Dir) && Inside(f, x.Dir) && (x.Installed || string.Equals(f, x.Exe, StringComparison.OrdinalIgnoreCase)));
                 if (r.Mine && r.Description.StartsWith(Marker)) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.T("이 화면에서 만든 규칙") });
                 else if (r.Group == PortFile.Publisher) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.T("Now 앱이 만든 규칙") });
@@ -194,20 +194,20 @@ namespace NetNow
         public static List<Conflict> Conflicts(Snapshot s, INowSource src)
         {
             var l = new List<Conflict>(); var done = new HashSet<string>();
-            void Put(string kind, NowApp a, bool udp, int port, bool serious, string text)
+            void Put(string kind, NowApp a, bool udp, int port, bool serious, string text, NowPort wish = null)
             {
                 if (!done.Add(a.Id + (udp ? "u" : "t") + port)) return;
-                l.Add(new Conflict { Kind = kind, App = a, Udp = udp, Port = port, Serious = serious, Text = text, Free = FreePort(udp, port, s, src) });
+                l.Add(new Conflict { Kind = kind, App = a, Udp = udp, Port = port, Serious = serious, Text = text, Wish = wish, Free = FreePort(udp, port, s, src) });
             }
             string Proto(bool u) => u ? "UDP" : "TCP";
             IEnumerable<PortEntry> Who(bool udp, int port) => s.All.Where(e => e.Listening && e.LocalPort == port && e.Proto.StartsWith("UDP") == udp);
             // 1. 앱이 쓰려고 하지만 열지 못한 포트
             foreach (var a in s.Apps)
-                foreach (var f in a.Files) foreach (var i in f.Ports.Where(i => !i.Owned))
+                foreach (var i in a.Wishes)
                     {
-                        bool udp = i.Proto == "udp"; var o = Who(udp, i.Port).FirstOrDefault(e => !a.Pids.Contains(e.Pid));
-                        if (o != null && o.Pid > 4) Put("taken", a, udp, i.Port, true, I18n.F("{0} 이(가) 쓰려는 {1} {2} 포트를 {3} 이(가) 이미 쓰고 있습니다.", a.Name, Proto(udp), i.Port, NameOf(o, s)));
-                        else if (o == null && In(src.Reserved(udp), i.Port)) Put("reserved", a, udp, i.Port, true, I18n.F("{0} 이(가) 쓰려는 {1} {2} 포트는 Windows 가 미리 잡아 둔 범위(Hyper-V · WSL 등)에 있어 열 수 없습니다.", a.Name, Proto(udp), i.Port));
+                        bool udp = i.Udp; var o = Who(udp, i.Port).FirstOrDefault(e => !a.Pids.Contains(e.Pid));
+                        if (o != null && o.Pid > 4) Put("taken", a, udp, i.Port, true, I18n.F("{0} 이(가) 쓰려는 {1} {2} 포트를 {3} 이(가) 이미 쓰고 있습니다.", a.Name, Proto(udp), i.Port, NameOf(o, s)), i);
+                        else if (o == null && In(src.Reserved(udp), i.Port)) Put("reserved", a, udp, i.Port, true, I18n.F("{0} 이(가) 쓰려는 {1} {2} 포트는 Windows 가 미리 잡아 둔 범위(Hyper-V · WSL 등)에 있어 열 수 없습니다.", a.Name, Proto(udp), i.Port), i);
                     }
             // 2. 같은 포트를 둘이 함께 받는 중 (TCP 만 — UDP 는 기기 찾기처럼 일부러 나눠 쓰는 경우가 많음)
             foreach (var p in s.Ports.Where(p => !p.Udp))
@@ -236,8 +236,10 @@ namespace NetNow
         static string NameOf(PortEntry e, Snapshot s) => s.Apps.FirstOrDefault(a => a.Pids.Contains(e.Pid))?.Name ?? (e.Pid == 4 ? I18n.T("Windows 시스템") : e.Process);
 
         // ── 앱에게 시키기 (일반 사용자 권한으로) ──
-        public static bool CanSetPort(NowPort p) => p.File != null && PortFile.SetPortArgs(p.File, p.Info, p.Port) != null && PortFile.CliExe(p.File) != null;
-        public static bool CanStop(NowPort p) => p.File?.Stop != null && PortFile.CliExe(p.File) != null;
+        public static bool CanSetPort(NowPort p) => p.File != null && PortFile.SetPortArgs(p.File, p.Info, p.Port) != null && (Demo || PortFile.CliExe(p.File) != null);
+        public static bool CanStop(NowPort p) => p.File?.Stop != null && (Demo || PortFile.CliExe(p.File) != null);
+        /// <summary>시연 화면 (예시 값) — 앱에게 아무것도 시키지 않음</summary>
+        public static bool Demo;
 
         /// <summary>새 번호를 쓸 수 없는 까닭 (쓸 수 있으면 null)</summary>
         public static string WhyNotPort(bool udp, int port, Snapshot s, INowSource src)

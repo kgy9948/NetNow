@@ -12,7 +12,7 @@ using NowKit.UI;
 
 namespace NetNow
 {
-    public sealed class MainForm : KitForm
+    public sealed partial class MainForm : KitForm
     {
         static bool _demo;
         static List<FwProfile> _dProfiles;
@@ -24,6 +24,7 @@ namespace NetNow
         {
             AddPage("home", "상태", "\uE9D9", BuildHome);
             AddFillPage("ports", "포트 · 프로그램", "\uE968", BuildPorts);
+            AddFillPage("apps", "Now 앱", "\uECAA", BuildApps);
             AddFillPage("rules", "방화벽 규칙", "\uEA18", BuildRules);
             AddSettingsPage();
             AddPage("labs", "실험실", "\uE9CA", BuildLabs);
@@ -70,8 +71,8 @@ namespace NetNow
         void SetupSettings(FlowLayoutPanel f)
         {
             var c = new TCard("시작 · 처음 설정");
-            string[] keys = { "home", "ports", "rules" };
-            var sp = new TSegment(I18n.T("상태"), I18n.T("포트 · 프로그램"), I18n.T("방화벽 규칙")) { SelectedIndex = Math.Max(0, Array.IndexOf(keys, Kit.Get(StartPageKey, "home"))) };
+            string[] keys = { "home", "ports", "apps", "rules" };
+            var sp = new TSegment(I18n.T("상태"), I18n.T("포트 · 프로그램"), I18n.T("Now 앱"), I18n.T("방화벽 규칙")) { SelectedIndex = Math.Max(0, Array.IndexOf(keys, Kit.Get(StartPageKey, "home"))) };
             sp.SelectedIndexChanged += (s, e) => Kit.Set(StartPageKey, keys[sp.SelectedIndex]);
             Row(c, "처음 열 화면", sp);
             var again = Btn("처음 설정 다시");
@@ -82,7 +83,7 @@ namespace NetNow
 
         public static void Demo()
         {
-            _demo = true;
+            _demo = true; DemoApps();
             _dProfiles = new List<FwProfile>
             {
                 new FwProfile { Type = 1, Name = Fw.ProfileName(1), Enabled = true, InboundBlock = true },
@@ -840,6 +841,7 @@ namespace NetNow
         public override IEnumerable<KeyValuePair<string, Action>> DevDialogs(string page)
         {
             if (page == "rules") yield return new KeyValuePair<string, Action>("edit", () => EditRule(_dRules[3]));
+            if (page == "apps") foreach (var d in AppDialogs()) yield return d;
             foreach (var d in base.DevDialogs(page)) yield return d;
         }
     }

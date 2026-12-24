@@ -358,3 +358,158 @@ Enter 시작하기	Enter to start
 시작 · 처음 설정	Startup and first-run setup
 처음 설정 다시	Run first-run setup again
 모양 · 시작 · 포트 보기 · 네트워크 점검 · 실험실을 차례로 다시 고릅니다.	Go through appearance, startup, port view, network check and Labs again.
+# Now 앱 포트 (1.7.0)
+Now 앱	Now apps
+다시 켜기	Turn back on
+모든 주소	any address
+정해 둔 주소	listed addresses
+같은 네트워크	same network
+'{0}' 규칙은 다른 프로그램에도 걸려 그대로 둡니다. 이 규칙 때문에 계속 막힐 수 있습니다.	Rule '{0}' also covers other programs, so it is left alone. It may keep blocking this port.
+'{0}' 규칙은 다른 프로그램에도 걸려 그대로 둡니다. 이 규칙 때문에 더 넓게 열려 있을 수 있습니다.	Rule '{0}' also covers other programs, so it is left alone. It may keep this port open more widely.
+'{0}' 을(를) 끄면 이 앱의 {1} 도 닫힐 수 있습니다. 필요하면 그 포트도 따로 허용하세요.	Turning off '{0}' may also close {1} of this app. Allow those ports separately if you need them.
+'{0}' 을(를) 끄면 이 앱의 {1} 에 걸린 차단도 풀립니다.	Turning off '{0}' also lifts the block on {1} of this app.
+'{0}' 프로필은 방화벽이 꺼져 있어 규칙과 상관없이 열려 있습니다.	The firewall is off for the {0} profile, so ports are open there whatever the rules say.
+지금 네트워크는 '{0}' 프로필이라 이 규칙이 걸리지 않습니다. 집 네트워크라면 Windows 설정에서 '개인'으로 바꾸세요.	Your current network uses the {0} profile, so this rule does not apply to it. If this is your home network, set it to Private in Windows Settings.
+이 앱이 이 PC 안에서만 받고 있어 방화벽을 열어도 다른 기기에서는 접속되지 않습니다. 앱 설정에서 받는 범위를 바꾸세요.	This app only listens inside this PC, so other devices cannot connect even if the firewall allows it. Change that in the app's own settings.
+'{0}' 프로필은 방화벽이 꺼져 있어 차단 규칙이 듣지 않습니다.	The firewall is off for the {0} profile, so the block rule has no effect there.
+이 화면에서 만든 규칙	made on this page
+Now 앱이 만든 규칙	made by a Now app
+{0} 이(가) 있던 자리	{0} used to be here
+NAMU.LABS 폴더	NAMU.LABS folder
+다른 Now 앱 옆 폴더 · 직접 확인하세요	next to other Now apps · please check
+{0} 이(가) 쓰려는 {1} {2} 포트를 {3} 이(가) 이미 쓰고 있습니다.	{0} wants port {1} {2}, but {3} is already using it.
+{0} 이(가) 쓰려는 {1} {2} 포트는 Windows 가 미리 잡아 둔 범위(Hyper-V · WSL 등)에 있어 열 수 없습니다.	{0} wants port {1} {2}, but Windows has reserved it (Hyper-V, WSL and similar), so it cannot be opened.
+{0} 와(과) {1} 이(가) TCP {2} 포트를 함께 받고 있습니다. 접속이 엉뚱한 쪽으로 갈 수 있습니다.	{0} and {1} are both listening on TCP {2}. Connections may reach the wrong one.
+{0} 을(를) 켜면 부딪힙니다: 지난번에 쓴 {1} {2} 포트를 지금 {3} 이(가) 쓰고 있습니다.	{0} will clash when you start it: {3} is now using port {1} {2}, which it used last time.
+{0} 이(가) 지난번에 쓴 {1} {2} 포트가 지금은 Windows 가 미리 잡아 둔 범위(Hyper-V · WSL 등)에 있습니다.	Port {1} {2}, which {0} used last time, is now reserved by Windows (Hyper-V, WSL and similar).
+1 ~ 65535 사이의 번호를 넣으세요.	Enter a number from 1 to 65535.
+{0} 번은 {1} 이(가) 쓰고 있습니다.	Port {0} is used by {1}.
+{0} 번은 Windows 가 미리 잡아 둔 범위(Hyper-V · WSL 등)에 있습니다.	Port {0} is reserved by Windows (Hyper-V, WSL and similar).
+이 앱은 밖에서 포트를 바꾸는 기능을 알리지 않았습니다. 앱 설정에서 바꾸세요.	This app does not offer changing its port from outside. Change it in the app's settings.
+앱이 명령은 받았지만 {0} 번 포트가 아직 열리지 않았습니다. 앱을 다시 시작해야 할 수 있습니다.	The app accepted the command, but port {0} is not open yet. You may need to restart the app.
+포트는 바뀌었지만 방화벽 규칙을 옮기지 못했습니다	The port was changed, but the firewall rule could not be moved
+이 앱은 밖에서 멈추는 기능을 알리지 않았습니다. 앱에서 끄거나 방화벽으로 막으세요.	This app does not offer stopping from outside. Turn it off in the app, or block it in the firewall.
+앱이 명령은 받았지만 포트가 아직 열려 있습니다.	The app accepted the command, but the port is still open.
+{0} 이(가) {1} {2} 포트를 받고 있습니다 ({3})	{0} is listening on {1} {2} ({3})
+UDP 는 접속해 보는 것으로 확인할 수 없어 방화벽만 봅니다	UDP cannot be checked by connecting, so only the firewall is checked
+이 PC 에서 {0}:{1} 접속	Connect to {0}:{1} from this PC
+집 네트워크 주소 {0}:{1} 로 접속	Connect to the home network address {0}:{1}
+이 PC 안에서만 받으므로 다른 기기에서는 접속할 수 없습니다	It only listens inside this PC, so other devices cannot connect
+지금 네트워크: '{0}' 프로필	Current network: {0} profile
+집 네트워크의 다른 기기	Other devices at home
+앱의 실행 파일을 확인하지 못했습니다.	The app's program file could not be verified.
+앱이 제때 대답하지 않았습니다.	The app did not answer in time.
+일반 사용자 권한으로 실행할 수 없어 멈췄습니다. 앱 설정에서 직접 바꾸세요.	Stopped, because the app could not be run with normal user rights. Change it in the app's settings.
+앱이 거절했습니다 (끝낸 값 {0}).	The app refused (exit code {0}).
+이 앱은 관리자 권한이 필요해 밖에서 바꿀 수 없습니다. 앱 설정에서 바꾸세요.	This app needs administrator rights, so it cannot be changed from here. Use the app's settings.
+인터넷 {0}	{0} from internet
+집 {0}	{0} at home
+이 PC	This PC
+'{0}' 프로필의 방화벽이 꺼져 있습니다	The firewall is off for the {0} profile
+'{0}' 프로필이 들어오는 연결을 모두 막습니다	The {0} profile blocks all incoming connections
+차단 규칙: {0}	Block rule: {0}
+'{0}' 프로필이 규칙 없는 연결도 들여보냅니다	The {0} profile lets connections in even without a rule
+허용 규칙이 없어 방화벽이 막습니다	No allow rule, so the firewall blocks it
+정해 둔 주소만 허용: {0}	Only listed addresses are allowed: {0}
+허용 규칙: {0}	Allow rule: {0}
+이 PC 안에서만 받습니다 (127.0.0.1)	It only listens inside this PC (127.0.0.1)
+공유기는 {0} 번 포트를 넘겨 주지만 방화벽이 막습니다	The router forwards port {0}, but the firewall blocks it
+방화벽이 같은 네트워크의 기기만 들여보냅니다	The firewall only lets in devices on the same network
+공유기가 바깥의 {0} 번 포트를 이 PC 로 넘겨 줍니다 (UPnP)	The router forwards outside port {0} to this PC (UPnP)
+이 PC 가 공유기 없이 인터넷 주소를 바로 씁니다	This PC has a public internet address without a router
+공유기가 포트 전달 목록을 알려 주지 않아 확인하지 못했습니다	Could not be checked, because the router did not share its port forwarding list
+공유기에 자동 포트 전달(UPnP)이 없습니다. 직접 만든 포트 포워딩은 여기서 보이지 않습니다	The router has no automatic port forwarding (UPnP) for it. Forwarding you set up by hand is not visible here
+공인 IPv6 주소가 있어 공유기 설정에 따라 닿을 수 있습니다	This PC has a public IPv6 address, so it may be reachable depending on the router
+열림	Open
+일부만	Partly
+공유기 뒤	Behind router
+막힘	Blocked
+알 수 없는 옵션: {0}	Unknown option: {0}
+(시험용 가짜 방화벽 — 이 PC 의 규칙은 바뀌지 않습니다)	(simulated firewall — the rules of this PC are not changed)
+앱 이름을 넣으세요	Enter an app name
+'{0}' 앱을 찾지 못했습니다. 'netnow apps' 로 이름을 확인하세요.	App '{0}' was not found. Run 'netnow apps' to see the names.
+{0} 이(가) 받고 있는 그런 포트가 없습니다.	{0} is not listening on such a port.
+포트가 여럿입니다. --port 로 하나를 고르세요	There are several ports. Pick one with --port
+받는 포트가 없는 앱 {0}개: {1}	Apps without open ports ({0}): {1}
+이 PC 에서 Now 앱을 찾지 못했습니다.	No Now apps were found on this PC.
+바꿀 규칙이 없습니다.	There is no rule to change.
+집 밖(인터넷)에서 오는 접속도 방화벽이 들여보냅니다. 계속할까요?	The firewall will also let in connections from outside your home (the internet). Continue?
+바꾸지 않았습니다. 정말 열려면 --yes 를 붙이세요.	Nothing was changed. Add --yes if you really want to open it.
+(시험 — 바꾸지 않음)	(dry run — nothing changed)
+방화벽 규칙을 바꿨습니다.	Firewall rules were changed.
+비어 있는 포트: {0}	Free port: {0}
+부딪히는 포트가 없습니다.	No port conflicts.
+남은 규칙 {0}개를 지웠습니다.	Removed {0} leftover rules.
+지운 앱이 남긴 규칙이 없습니다.	There are no rules left by removed apps.
+지우려면 --remove (? 표시까지 지우려면 --remove --all)	Use --remove to delete them (--remove --all also deletes the ones marked ?)
+새 포트	new port
+지금 포트	current port
+{0} 의 포트를 {1} 번으로 바꿨습니다.	{0} now uses port {1}.
+{0} 의 {1} 번 포트를 닫았습니다.	Port {1} of {0} is closed.
+꺼져 있음	Not running
+켜져 있음	Running
+집 네트워크	Home network
+접속 중	Connected
+받는 포트 없음	No open ports
+Now 앱마다 연 포트와 닿는 범위 (--router = 공유기의 포트 전달도 확인)	open ports of each Now app and who can reach them (--router = also ask the router)
+자세히 · 접속 확인 (이 PC 안에서만)	details · connection check (inside this PC only)
+허용, 기본은 개인 프로필의 같은 네트워크만 (관리자)	allow; by default only the same network on the private profile (admin)
+막기 · 이 화면이 바꾼 규칙 되돌리기 (관리자)	block · undo the rules changed here (admin)
+부딪히는 포트와 비어 있는 포트	port conflicts and free ports
+지운 앱이 남긴 규칙	Rules left by removed apps
+앱이 지원할 때만	only if the app supports it
+앱 · 용도	App · purpose
+오가는 양	Traffic
+이 PC 의 Now 앱이 연 포트와, 그 포트에 어디까지 닿는지 보여 줍니다. 앱은 스스로 찾습니다.	Ports opened by the Now apps on this PC and who can reach them. Apps are found automatically.
+웹으로 열기	Open in browser
+주소 복사	Copy address
+포트 바꾸기	Change port
+앱에서 닫기	Close in app
+접속 확인	Check access
+규칙 되돌리기	Undo rules
+충돌 찾기	Find conflicts
+남은 규칙	Leftover rules
+포트를 고르면 누가 접속할 수 있는지와 그 까닭이 여기에 나옵니다.	Select a port to see who can reach it, and why.
+설치하지 않고 실행한 앱입니다 (포터블)	This app runs without being installed (portable)
+UDP 는 누가 접속했는지 Windows 가 알려 주지 않습니다	Windows does not tell who is connected over UDP
+이 화면을 연 뒤 받음 {0} · 보냄 {1}	since this page was opened: received {0} · sent {1}
+(앱이 용도를 알리지 않음)	(purpose not given by the app)
+이 PC 만	This PC only
+열지 못함	Not opened
+받는 포트가 없는 앱 {0}개	Apps without open ports: {0}
+충돌 {0}	Conflicts {0}
+남은 규칙 {0}	Leftover rules {0}
+앱 {0}개 · 포트 {1}개	{0} apps · {1} ports
+지금 네트워크 '{0}' 프로필	current network: {0} profile
+부딪히는 포트 {0}	port conflicts: {0}
+오간 양과 규칙 바꾸기는 관리자 권한에서	traffic and rule changes need administrator rights
+시험용 가짜 방화벽	simulated firewall
+규칙을 바꾸지 못해 처음대로 되돌렸습니다	The rules could not be changed and were put back as they were
+{0} 의 {1} {2} 포트를 몇 번으로 바꿀까요? 앱이 스스로 바꾸며, 이 포트로 접속하던 기기는 새 번호로 다시 접속해야 합니다.	Which port should {0} use instead of {1} {2}? The app changes it itself. Devices that use this port must reconnect with the new number.
+앱에게 부탁하는 중…	Asking the app…
+복사했습니다: {0}	Copied: {0}
+다른 기기가 {0} 의 {1} {2} 포트에 접속하지 못하게 방화벽으로 막습니다. 앱은 계속 켜져 있고, 이 PC 안에서는 그대로 쓸 수 있습니다.	The firewall will stop other devices from reaching {1} {2} of {0}. The app keeps running and still works inside this PC.
+{0} 에게 받는 일을 멈추라고 합니다. 지금 접속한 기기는 끊깁니다.	This asks {0} to stop listening. Connected devices will be disconnected.
+멈추기	Stop
+접속해 보는 중…	Trying to connect…
+이 화면에서 바꾼 {0} 규칙이 없습니다.	No {0} rules were changed on this page.
+이 화면이 만든 {0} 규칙을 지우고, 꺼 두었던 규칙을 다시 켭니다.	This deletes the {0} rules made on this page and turns the rules it switched off back on.
+포트 허용	Allow port
+{0} 의 {1} {2} 포트에 접속할 수 있는 기기를 고르세요.	Choose which devices may connect to {1} {2} of {0}.
+같은 네트워크만 (권장)	Same network only (recommended)
+어디서나 · 인터넷 포함	Anywhere, including internet
+접속할 수 있는 기기	Who may connect
+이 PC 가 연결된 네트워크 종류 (집은 보통 '개인')	Network type of this PC (home is usually Private)
+바뀌는 규칙	Rules that will change
+집 밖에서 오는 접속도 방화벽이 들여보냅니다. 공유기가 이 포트를 넘겨 주면 인터넷의 누구나 {0} 에 접속을 시도할 수 있습니다. 암호를 걸어 두었는지 먼저 확인하세요.	The firewall will also let in connections from outside your home. If the router forwards this port, anyone on the internet can try to connect to {0}. Make sure it is protected by a password first.
+그래도 열기	Open anyway
+이 PC 안에서만 확인한 결과입니다.	This was checked from inside this PC only.
+확실히 하려면 같은 Wi-Fi 의 휴대폰에서 {0} 에 접속해 보세요.	To be sure, try {0} from a phone on the same Wi-Fi.
+부딪히는 포트가 없습니다. 같은 포트를 쓰려는 앱, 다른 프로그램이 차지한 포트, Windows 가 미리 잡아 둔 범위(Hyper-V · WSL 등)를 확인했습니다.	No port conflicts. Checked for apps that want the same port, ports taken by other programs, and ranges reserved by Windows (Hyper-V, WSL and similar).
+부딪히는 포트	Port conflicts
+비어 있는 {0} 번으로 바꾸기	Change to free port {0}
+앱 설정에서 바꾸세요.	Change it in the app's settings.
+프로그램 파일이 이제 없는 규칙입니다. 지울 것을 고르세요. 확실하지 않은 것은 표시를 꺼 두었습니다.	The program files of these rules no longer exist. Choose which to delete. Uncertain ones are left unchecked.
+고른 규칙 지우기	Delete selected rules
+까닭	Reason
+status · ports · rules · apps 를 JSON 으로	status · ports · rules · apps as JSON
