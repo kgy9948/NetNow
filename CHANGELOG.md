@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.0 (2026-12-25) — 새 이름 FireGuard · New name: FireGuard
+- **NetNow 의 이름이 FireGuard 로 바뀌었습니다.** 설정과 기록은 그대로 이어집니다. 옛 명령 `netnow` 도 계속 쓸 수 있습니다
+- 아이콘 · 시작 애니메이션 · 강조 색을 새로 만들었습니다
+- **업데이트한 뒤 다시 켜기** (설정 › 업데이트): 업데이트가 끝나면 쓰던 상태로 다시 켤지 고릅니다
+- 관리자 권한으로 저절로 켜는 방식은 아직 여러 PC 에서 확인하지 못해 고르는 창에 (시험 중)이라고 적었습니다
+- NetNow 로 만든 방화벽 규칙과 일시 차단은 FireGuard 에서 그대로 관리됩니다
+
+---
+- **NetNow is now FireGuard.** Your settings and history carry over, and the old `netnow` command keeps working
+- New icon, start animation and accent colour
+- **Reopen after an update** (Settings › Updates): choose whether the app comes back the way it was
+- Starting as administrator has not been tried on many PCs yet, so those choices are marked (testing)
+- Firewall rules and temporary blocks made with NetNow stay under FireGuard's control
+
 ## 1.7.1 (2026-12-24) — Windows 와 함께 켜기 · Start with Windows
 **베타** · 1.7.0 의 'Now 앱' 화면이 그대로 들어 있습니다. / **Beta**: includes the "Now apps" page of 1.7.0 as it is.
 

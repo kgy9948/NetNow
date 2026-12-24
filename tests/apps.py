@@ -1,4 +1,4 @@
-# Now 앱 포트 시험: 가짜 앱(127.0.0.1 만 받는 작은 프로그램)과 가짜 방화벽(NETNOW_SIM)으로 'netnow apps' 를 끝까지 돌려 봄
+# Now 앱 포트 시험: 가짜 앱(127.0.0.1 만 받는 작은 프로그램)과 가짜 방화벽(NETNOW_SIM)으로 'fireguard apps' 를 끝까지 돌려 봄
 #   python tests/apps.py <NetNow.exe 가 있는 폴더> [작업 폴더]
 # 진짜 방화벽 규칙 · 이 PC 의 설정은 바꾸지 않는다. NetNow 는 작업 폴더에 복사한 포터블로 돌린다 (설정 파일도 거기에).
 import json, os, shutil, socket, subprocess, sys, tempfile, time
@@ -55,7 +55,7 @@ J('apps.json', [{'name': n, 'dir': os.path.dirname(e), 'exe': e, 'version': '1.0
 J('pc.json', {'lan': '192.168.0.10', 'profile': 2, 'reserved': [[7000, 7100]]})
 env = dict(os.environ, NETNOW_SIM=sim)
 def cli(*a, js=True):
-    r = subprocess.run([os.path.join(nn, 'NetNow.exe'), 'apps', *map(str, a)] + (['--json'] if js else []), env=env, capture_output=True, creationflags=0x08000000, timeout=60)
+    r = subprocess.run([os.path.join(nn, 'FireGuard.exe'), 'apps', *map(str, a)] + (['--json'] if js else []), env=env, capture_output=True, creationflags=0x08000000, timeout=60)
     out = r.stdout.decode('utf-8', 'replace').strip()
     try: return r.returncode, json.loads(out) if js and out else out, r.stderr.decode('utf-8', 'replace')
     except ValueError: return r.returncode, out, r.stderr.decode('utf-8', 'replace')

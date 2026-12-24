@@ -301,7 +301,7 @@ namespace NetNow
         {
             var all = All.SelectMany(t => Entries(b, t.Key)).ToList();
             if (all.Count == 0) { try { File.Delete(RestoreRegFile); } catch { } return; }
-            var sb = new StringBuilder("Windows Registry Editor Version 5.00\r\n\r\n; NetNow 실험실 — 원래 값으로 되돌리기 (NetNow restore original values)\r\n");
+            var sb = new StringBuilder("Windows Registry Editor Version 5.00\r\n\r\n; FireGuard 실험실 — 원래 값으로 되돌리기 (FireGuard restore original values)\r\n");
             string hive = TestRoot == null ? "HKEY_LOCAL_MACHINE" : "HKEY_CURRENT_USER\\" + TestRoot + "\\HKLM";
             foreach (var g in all.GroupBy(e => MiniJson.Str(e, "path"), StringComparer.OrdinalIgnoreCase))
             {
@@ -334,7 +334,7 @@ namespace NetNow
         {
             bool ok = true;
             void Check(bool c, string what) { w((c ? "PASS " : "FAIL ") + what); ok &= c; }
-            const string root = @"Software\NowTest\NetNow";
+            const string root = @"Software\NowTest\FireGuard";
             TestRoot = root;
             var fake = "{00000000-0000-4000-8000-00000000AB01}";
             TestNics = new List<(string, string)> { (fake, "Test NIC") };

@@ -13,7 +13,7 @@ namespace NetNow
         public const int FormatVersion = 1;
 
         public static string ToJson(IEnumerable<FwRule> rules) => MiniJson.Write(MiniJson.O(
-            "app", "NetNow", "format", (double)FormatVersion, "exported", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            "app", "FireGuard", "format", (double)FormatVersion, "exported", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
             "rules", rules.Select(r => (object)MiniJson.O(
                 "name", r.Name, "description", r.Description, "program", r.App, "service", r.Service, "group", r.Group,
                 "protocol", (double)r.Protocol, "localPorts", r.LocalPorts, "remotePorts", r.RemotePorts,
@@ -27,7 +27,7 @@ namespace NetNow
         public static List<FwRule> Load(string file)
         {
             var root = MiniJson.Parse(File.ReadAllText(file, Encoding.UTF8));
-            var arr = MiniJson.Arr(MiniJson.Get(root, "rules")) ?? throw new InvalidDataException(I18n.T("NetNow 규칙 파일이 아닙니다"));
+            var arr = MiniJson.Arr(MiniJson.Get(root, "rules")) ?? throw new InvalidDataException(I18n.T("FireGuard 규칙 파일이 아닙니다"));
             var list = new List<FwRule>();
             foreach (var o in arr)
             {

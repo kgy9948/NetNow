@@ -187,7 +187,7 @@ namespace NetNow
         public static string WhyNotKill(int pid, string name)
         {
             if (pid <= 4) return I18n.T("Windows 시스템은 끝낼 수 없습니다.");
-            if (pid == System.Diagnostics.Process.GetCurrentProcess().Id) return I18n.T("NetNow 자신입니다. 창을 닫으세요.");
+            if (pid == System.Diagnostics.Process.GetCurrentProcess().Id) return I18n.T("FireGuard 자신입니다. 창을 닫으세요.");
             if (Critical.Contains((name ?? "").ToLowerInvariant())) return I18n.F("{0} 은(는) Windows 가 꼭 필요로 하는 프로그램이라 끝내면 PC 가 멈추거나 다시 시작될 수 있습니다. 서비스라면 Windows '서비스' 관리에서 멈추세요.", name);
             return null;
         }

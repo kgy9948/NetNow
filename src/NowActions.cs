@@ -34,7 +34,7 @@ namespace NetNow
 
     public static partial class NowApps
     {
-        const string Marker = "NetNow Now apps: ";   // 이 화면이 만든 규칙의 설명 (뒤에 앱 · 포트)
+        const string Marker = "FireGuard Now apps: ", OldMarker = "NetNow Now apps: ";   // 이 화면이 만든 규칙의 설명 (뒤에 앱 · 포트)
         const string SeenKey = "apps.seen", OffKey = "apps.off";
 
         public static string RemoteText(FwRule r)
@@ -47,7 +47,7 @@ namespace NetNow
         static bool MineFor(FwRule r, NowPort p) => r.Mine && r.Direction == Dir.In && string.Equals(r.AppFull, p.Exe, StringComparison.OrdinalIgnoreCase) && r.Protocol == (p.Udp ? 17 : 6) && r.LocalPorts.Trim() == p.Port.ToString();
         static FwRule Make(NowPort p, bool allow, int profiles, bool anywhere) => new FwRule
         {
-            Name = $"NetNow: {(allow ? "allow" : "block")} {p.Proto} {p.Port} ({p.App.Name}{(allow && !anywhere ? ", home" : "")})", Description = Marker + p.App.Id + " " + p.Key,
+            Name = $"FireGuard: {(allow ? "allow" : "block")} {p.Proto} {p.Port} ({p.App.Name}{(allow && !anywhere ? ", home" : "")})", Description = Marker + p.App.Id + " " + p.Key,
             App = p.Exe, Direction = Dir.In, Allow = allow, Protocol = p.Udp ? 17 : 6, LocalPorts = p.Port.ToString(), RemoteAddresses = allow && !anywhere ? "LocalSubnet" : "*",
             Profiles = (profiles & 7) == 7 ? 0x7FFFFFFF : profiles, Group = Fw.MyGroup,
         };
@@ -93,7 +93,7 @@ namespace NetNow
             var off = new HashSet<string>(OffList(src));
             return new FwPlan
             {
-                Remove = s.Rules.Where(r => r.Mine && r.Description.StartsWith(Marker + a.Id + " ") && a.Owns(r.AppFull)).ToList(),
+                Remove = s.Rules.Where(r => r.Mine && (r.Description.StartsWith(Marker + a.Id + " ") || r.Description.StartsWith(OldMarker + a.Id + " ")) && a.Owns(r.AppFull)).ToList(),
                 Enable = s.Rules.Where(r => !r.Enabled && a.Owns(r.AppFull) && off.Contains(Sign(r))).ToList(),
             };
         }
@@ -161,7 +161,7 @@ namespace NetNow
                 string f = r.AppFull;
                 try { if (!Path.IsPathRooted(f) || f.StartsWith(@"\\") || src.Exists(f) || !Directory.Exists(Path.GetPathRoot(f))) continue; } catch { continue; }   // 빠져 있는 드라이브의 앱은 지운 앱이 아님
                 var was = seen.FirstOrDefault(x => !TooWide(x.Dir) && Inside(f, x.Dir) && (x.Installed || string.Equals(f, x.Exe, StringComparison.OrdinalIgnoreCase)));
-                if (r.Mine && r.Description.StartsWith(Marker)) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.T("이 화면에서 만든 규칙") });
+                if (r.Mine && (r.Description.StartsWith(Marker) || r.Description.StartsWith(OldMarker))) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.T("이 화면에서 만든 규칙") });
                 else if (r.Group == PortFile.Publisher) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.T("Now 앱이 만든 규칙") });
                 else if (was != null) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.F("{0} 이(가) 있던 자리", was.Name) });
                 else if (f.IndexOf("\\" + PortFile.Publisher + "\\", StringComparison.OrdinalIgnoreCase) >= 0) list.Add(new Leftover { Rule = r, Sure = true, Why = I18n.T("NAMU.LABS 폴더") });

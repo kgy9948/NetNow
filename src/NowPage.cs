@@ -111,7 +111,7 @@ namespace NetNow
             }
             bool Do(FwPlan plan, string what)
             {
-                if (!src.CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+                if (!src.CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return false; }
                 try { NowApps.Apply(plan, src); Load(); return true; }
                 catch (Exception ex) { Kit.Log(what + " 실패: " + ex.GetBaseException().Message); Dialogs.Error(this, I18n.T("규칙을 바꾸지 못해 처음대로 되돌렸습니다") + " — " + ex.GetBaseException().Message); Load(); return false; }
             }
@@ -257,21 +257,21 @@ namespace NetNow
         static void DemoApps()
         {
             NowApps.Demo = true;
-            const string snc = @"C:\Program Files\SNCNow\SNCNow.exe", rem = @"C:\Program Files\RemoteNow\RemoteNow.exe", shr = @"D:\Portable\ShareNow\ShareNow.exe";
-            var d = new MemSource { Profs = _dProfiles ?? new List<FwProfile>(), There = f => f.IndexOf("TaskNow", StringComparison.OrdinalIgnoreCase) < 0 };
+            const string snc = @"C:\Program Files\SyncPier\SyncPier.exe", rem = @"C:\Program Files\FarHand\FarHand.exe", shr = @"D:\Portable\PassOver\PassOver.exe";
+            var d = new MemSource { Profs = _dProfiles ?? new List<FwProfile>(), There = f => f.IndexOf("TapCare", StringComparison.OrdinalIgnoreCase) < 0 };
             foreach (int x in Fw.ProfileTypes) d.Profs.Add(new FwProfile { Type = x, Name = Fw.ProfileName(x), Enabled = true, InboundBlock = true, Current = x == 2 });
             d.Pc = new NetInfo { Lan = "192.168.0.10", Own = new List<string> { "192.168.0.10" }, Profile = 2 };
-            d.Inst.Add(("SNCNow", @"C:\Program Files\SNCNow", snc, "1.6.0")); d.Inst.Add(("RemoteNow", @"C:\Program Files\RemoteNow", rem, "1.4.0")); d.Inst.Add(("MemNow", @"C:\Program Files\MemNow", @"C:\Program Files\MemNow\MemNow.exe", "1.5.0"));
+            d.Inst.Add(("SyncPier", @"C:\Program Files\SyncPier", snc, "1.6.0")); d.Inst.Add(("FarHand", @"C:\Program Files\FarHand", rem, "1.4.0")); d.Inst.Add(("MemUp", @"C:\Program Files\MemUp", @"C:\Program Files\MemUp\MemUp.exe", "1.5.0"));
             d.Procs.AddRange(new[] { (4120, snc), (5200, rem), (6100, shr) });
             PortEntry P(string proto, string ip, int port, int pid, string name, string rip = null, int rport = 0) => new PortEntry { Proto = proto, LocalIp = IPAddress.Parse(ip), LocalPort = port, Pid = pid, Process = name, State = rip != null ? "ESTABLISHED" : proto.StartsWith("UDP") ? "" : "LISTEN", RemoteIp = rip == null ? null : IPAddress.Parse(rip), RemotePort = rport };
-            d.Entries.AddRange(new[] { P("TCP", "0.0.0.0", 8080, 4120, "SNCNow"), P("TCPv6", "::", 8080, 4120, "SNCNow"), P("TCP", "0.0.0.0", 2121, 4120, "SNCNow"), P("TCP", "192.168.0.10", 8080, 4120, "SNCNow", "192.168.0.21", 50111), P("TCP", "192.168.0.10", 8080, 4120, "SNCNow", "192.168.0.34", 50222),
-                P("UDP", "0.0.0.0", 45454, 5200, "RemoteNow"), P("TCP", "0.0.0.0", 9400, 7700, "node"), P("TCP", "127.0.0.1", 5757, 6100, "ShareNow"), P("TCP", "127.0.0.1", 5757, 6100, "ShareNow", "127.0.0.1", 50333), P("TCP", "0.0.0.0", 5758, 6100, "ShareNow") });
+            d.Entries.AddRange(new[] { P("TCP", "0.0.0.0", 8080, 4120, "SyncPier"), P("TCPv6", "::", 8080, 4120, "SyncPier"), P("TCP", "0.0.0.0", 2121, 4120, "SyncPier"), P("TCP", "192.168.0.10", 8080, 4120, "SyncPier", "192.168.0.21", 50111), P("TCP", "192.168.0.10", 8080, 4120, "SyncPier", "192.168.0.34", 50222),
+                P("UDP", "0.0.0.0", 45454, 5200, "FarHand"), P("TCP", "0.0.0.0", 9400, 7700, "node"), P("TCP", "127.0.0.1", 5757, 6100, "PassOver"), P("TCP", "127.0.0.1", 5757, 6100, "PassOver", "127.0.0.1", 50333), P("TCP", "0.0.0.0", 5758, 6100, "PassOver") });
             FwRule R(string n, bool allow, string app, int proto, string ports, int prof, string remote) => new FwRule { Name = n, Allow = allow, App = app, Protocol = proto, LocalPorts = ports, Profiles = prof, RemoteAddresses = remote };
-            d.RuleList.AddRange(new[] { R("SNCNow", true, snc, 6, "8080", 2, "LocalSubnet"), R("SNCNow FTP", true, snc, 6, "2121", 0x7FFFFFFF, "*"), R("RemoteNow", true, rem, 17, "45454", 3, "*"), R("TaskNow", true, @"C:\Program Files\NAMU.LABS\TaskNow\TaskNow.exe", 6, "9300", 2, "*") });
+            d.RuleList.AddRange(new[] { R("SyncPier", true, snc, 6, "8080", 2, "LocalSubnet"), R("SyncPier FTP", true, snc, 6, "2121", 0x7FFFFFFF, "*"), R("FarHand", true, rem, 17, "45454", 3, "*"), R("TapCare", true, @"C:\Program Files\NAMU.LABS\TapCare\TapCare.exe", 6, "9300", 2, "*") });
             d.Maps = new List<Mapping> { new Mapping { External = 2121, Internal = 2121, Client = "192.168.0.10" } };
-            d.Notes.Add(new PortApp { Id = "sncnow", Name = "SNCNow", Pid = 4120, Exe = snc, SetPort = "set port {port}", Stop = "stop", Ports = { new PortInfo { Port = 8080, Purpose = "웹 · 파일 서버", PurposeEn = "Web and file server", WebPath = "/" }, new PortInfo { Port = 2121, Purpose = "FTP", PurposeEn = "FTP" } } });
-            d.Notes.Add(new PortApp { Id = "remotenow", Name = "RemoteNow", Pid = 5200, Exe = rem, SetPort = "port {port}", Ports = { new PortInfo { Port = 9400, Purpose = "휴대폰 연결", PurposeEn = "Phone connection" }, new PortInfo { Port = 45454, Proto = "udp", Purpose = "기기 찾기", PurposeEn = "Device discovery" } } });
-            d.Notes.Add(new PortApp { Id = "sharenow", Name = "ShareNow", Pid = 6100, Exe = shr, Ports = { new PortInfo { Port = 5758, Purpose = "파일 받기", PurposeEn = "Receiving files" }, new PortInfo { Port = 5757, Scope = "pc", Purpose = "명령줄 연결", PurposeEn = "Command line link" } } });
+            d.Notes.Add(new PortApp { Id = "sncnow", Name = "SyncPier", Pid = 4120, Exe = snc, SetPort = "set port {port}", Stop = "stop", Ports = { new PortInfo { Port = 8080, Purpose = "웹 · 파일 서버", PurposeEn = "Web and file server", WebPath = "/" }, new PortInfo { Port = 2121, Purpose = "FTP", PurposeEn = "FTP" } } });
+            d.Notes.Add(new PortApp { Id = "remotenow", Name = "FarHand", Pid = 5200, Exe = rem, SetPort = "port {port}", Ports = { new PortInfo { Port = 9400, Purpose = "휴대폰 연결", PurposeEn = "Phone connection" }, new PortInfo { Port = 45454, Proto = "udp", Purpose = "기기 찾기", PurposeEn = "Device discovery" } } });
+            d.Notes.Add(new PortApp { Id = "sharenow", Name = "PassOver", Pid = 6100, Exe = shr, Ports = { new PortInfo { Port = 5758, Purpose = "파일 받기", PurposeEn = "Receiving files" }, new PortInfo { Port = 5757, Scope = "pc", Purpose = "명령줄 연결", PurposeEn = "Command line link" } } });
             NowApps.Src = d;
         }
         static List<NowApps.Step> DemoSteps(NowPort p) => new List<NowApps.Step> { new NowApps.Step { State = 1, Text = I18n.F("{0} 이(가) {1} {2} 포트를 받고 있습니다 ({3})", p.App.Name, p.Proto, p.Port, p.Families) }, new NowApps.Step { State = 1, Text = I18n.F("이 PC 에서 {0}:{1} 접속", "127.0.0.1", p.Port) }, new NowApps.Step { State = 1, Text = I18n.F("집 네트워크 주소 {0}:{1} 로 접속", "192.168.0.10", p.Port) }, new NowApps.Step { State = 1, Text = I18n.T("집 네트워크의 다른 기기") + " — " + p.HomeWhy }, new NowApps.Step { State = p.Internet == Reach.Yes ? 1 : p.Internet == Reach.No ? 0 : -1, Text = I18n.T("인터넷") + " — " + p.NetWhy } };

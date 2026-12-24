@@ -13,15 +13,16 @@ namespace NetNow
         {
             Kit.Meta = new AppMeta
             {
-                Name = "NetNow", Repo = "kgy9948/NetNow", Brand = Color.FromArgb(0x6C, 0xA8, 0x1C),
+                Name = "FireGuard", OldNames = new[] { "NetNow" }, Repo = "kgy9948/FireGuard", Brand = Color.FromArgb(0x36, 0x47, 0xC9), BrandDark = Color.FromArgb(0x86, 0x91, 0xDF),
                 DescKo = "방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리", DescEn = "Firewall status, ports by program and firewall rules",
-                UpdateKo = "만들어 둔 방화벽 규칙은 바뀌지 않습니다. NetNow 프로그램만 새 버전으로 바뀝니다.",
-                UpdateEn = "Your firewall rules are not changed. Only the NetNow program itself is updated.",
-                NeedsAdmin = true, ExtraThemes = false, Cli = true,
+                UpdateKo = "만들어 둔 방화벽 규칙은 바뀌지 않습니다. FireGuard 프로그램만 새 버전으로 바뀝니다.",
+                UpdateEn = "Your firewall rules are not changed. Only the FireGuard program itself is updated.",
+                NeedsAdmin = true, ExtraThemes = false, Cli = true, TrayArg = "--autostart admin-uac",
                 Auto = new AutoStartSpec
                 {
+                    Testing = true,
                     Notes = { ["normal"] = "보기 전용입니다. 규칙을 바꾸거나 시간이 지난 일시 차단을 풀 수 없습니다.", ["admin-quiet"] = "확인 창 없이 켜져 규칙을 바로 바꿀 수 있고, 시간이 지난 일시 차단도 제때 풉니다 (지금 한 번만 확인).", ["admin-notify"] = "위와 같고, 켜졌다고 알림을 한 번 보여 줍니다.", ["admin-uac"] = "허용하면 규칙까지 바꿀 수 있습니다. 취소하면 켜지지 않습니다." },
-                    NoBoot = "만들어 둔 방화벽 규칙은 NetNow 를 켜지 않아도 Windows 가 부팅 때부터 지킵니다. 그래서 이 방식은 필요 없습니다.", OldRun = a => "admin-uac",
+                    NoBoot = "만들어 둔 방화벽 규칙은 FireGuard 를 켜지 않아도 Windows 가 부팅 때부터 지킵니다. 그래서 이 방식은 필요 없습니다.", OldRun = a => "admin-uac",
                 },
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
@@ -85,14 +86,14 @@ namespace NetNow
                     case "block": case "allow":
                     {
                         if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
-                        if (a.Count == 0) { Cli.Err($"netnow {cmd} <{I18n.T("프로그램 경로")}|{I18n.T("포트")}> [--in|--out] [--udp]"); return 2; }
+                        if (a.Count == 0) { Cli.Err($"fireguard {cmd} <{I18n.T("프로그램 경로")}|{I18n.T("포트")}> [--in|--out] [--udp]"); return 2; }
                         bool isPort = a[0].All(c => char.IsDigit(c) || c == '-' || c == ',');
                         var dirs = argv.Contains("--out") ? new[] { Dir.Out } : argv.Contains("--in") ? new[] { Dir.In } : isPort ? new[] { Dir.In } : new[] { Dir.In, Dir.Out };
                         foreach (var d in dirs)
                         {
                             var r = new FwRule { Direction = d, Allow = cmd == "allow", Enabled = true };
-                            if (isPort) { r.Protocol = argv.Contains("--udp") ? 17 : 6; r.LocalPorts = a[0]; r.Name = Opt("--name") ?? $"NetNow: {(r.Allow ? "allow" : "block")} {r.ProtocolText} {a[0]}"; }
-                            else { r.App = System.IO.Path.GetFullPath(a[0]); r.Name = Opt("--name") ?? $"NetNow: {(r.Allow ? "allow" : "block")} {System.IO.Path.GetFileName(r.App)} ({(d == Dir.In ? "in" : "out")})"; }
+                            if (isPort) { r.Protocol = argv.Contains("--udp") ? 17 : 6; r.LocalPorts = a[0]; r.Name = Opt("--name") ?? $"FireGuard: {(r.Allow ? "allow" : "block")} {r.ProtocolText} {a[0]}"; }
+                            else { r.App = System.IO.Path.GetFullPath(a[0]); r.Name = Opt("--name") ?? $"FireGuard: {(r.Allow ? "allow" : "block")} {System.IO.Path.GetFileName(r.App)} ({(d == Dir.In ? "in" : "out")})"; }
                             Fw.Add(r);
                             Cli.Out(I18n.F("규칙을 만들었습니다: {0}", r.Name));
                         }
@@ -101,7 +102,7 @@ namespace NetNow
                     case "enable": case "disable": case "delete":
                     {
                         if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
-                        if (a.Count == 0) { Cli.Err($"netnow {cmd} <{I18n.T("규칙 이름")}>"); return 2; }
+                        if (a.Count == 0) { Cli.Err($"fireguard {cmd} <{I18n.T("규칙 이름")}>"); return 2; }
                         var hits = Fw.Rules().Where(r => r.Name == a[0]).ToList();
                         if (hits.Count == 0) { Cli.Err(I18n.T("그 이름의 규칙이 없습니다")); return 1; }
                         if (hits.Count > 1 && !argv.Contains("--all")) { Cli.Err(I18n.F("같은 이름의 규칙이 {0}개 있습니다. 모두 바꾸려면 --all", hits.Count)); return 1; }
@@ -111,7 +112,7 @@ namespace NetNow
                     }
                     case "export":
                     {
-                        if (a.Count == 0) { Cli.Err($"netnow export <{I18n.T("파일")}.json> [--mine] [--in|--out] [--search x]"); return 2; }
+                        if (a.Count == 0) { Cli.Err($"fireguard export <{I18n.T("파일")}.json> [--mine] [--in|--out] [--search x]"); return 2; }
                         string find = Opt("--search");
                         var list = Fw.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out) && (!argv.Contains("--mine") || r.Mine)
                             && (find == null || r.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0 || r.App.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
@@ -123,7 +124,7 @@ namespace NetNow
                     {
                         bool dry = argv.Contains("--dry-run");
                         if (!dry && !Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
-                        if (a.Count == 0) { Cli.Err($"netnow import <{I18n.T("파일")}.json> [--dry-run]"); return 2; }
+                        if (a.Count == 0) { Cli.Err($"fireguard import <{I18n.T("파일")}.json> [--dry-run]"); return 2; }
                         var inc = RuleIo.Load(a[0]);
                         var res = RuleIo.Import(inc, Fw.Rules(), dry);
                         Cli.Out((dry ? I18n.T("(시험 — 바꾸지 않음) ") : "") + I18n.F("규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.", res.added, res.skipped));
@@ -132,7 +133,7 @@ namespace NetNow
                     }
                     case "kill":
                     {
-                        if (a.Count == 0 || !int.TryParse(a[0], out int pid)) { Cli.Err("netnow kill <PID>"); return 2; }
+                        if (a.Count == 0 || !int.TryParse(a[0], out int pid)) { Cli.Err("fireguard kill <PID>"); return 2; }
                         string name; try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) name = p.ProcessName; } catch { Cli.Err(I18n.F("PID {0} 인 프로그램이 없습니다", pid)); return 1; }
                         var why = Ports.WhyNotKill(pid, name);
                         if (why != null) { Cli.Err(why); return 1; }
@@ -159,7 +160,8 @@ namespace NetNow
                     case "selftest-apps": return NowTests.Run(s => Cli.Out(s));
                     case "selftest-tweaks": return Tweaks.SelfTest(s => Cli.Out(s));
                     case "selftest": return SelfTest(Opt("--out"));
-                    case "version": Cli.Out("NetNow " + Kit.Version); return 0;
+                    case "update": return Updater.Command(a);
+                    case "version": Cli.Out("FireGuard " + Kit.Version); return 0;
                     case "help": case "-h": case "--help": case "/?": Help(); return 0;
                     default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
                 }
@@ -174,13 +176,13 @@ namespace NetNow
             void W(string s) { log.AppendLine(s); Cli.Out(s); }
             bool ok = true;
             void Check(bool c, string what) { W((c ? "PASS " : "FAIL ") + what); ok &= c; }
-            string name = "NetNow selftest " + Guid.NewGuid().ToString("N").Substring(0, 8);
+            string name = "FireGuard selftest " + Guid.NewGuid().ToString("N").Substring(0, 8);
             try
             {
                 W("admin=" + Kit.IsAdmin);
                 Fw.Add(new FwRule { Name = name, Direction = Dir.In, Allow = true, Protocol = 6, LocalPorts = "65431", Enabled = false, Profiles = 2 });
                 var r = Fw.Rules().SingleOrDefault(x => x.Name == name);
-                Check(r != null && !r.Enabled && r.Protocol == 6 && r.LocalPorts == "65431" && r.Profiles == 2 && r.Group == Fw.MyGroup, "add (disabled TCP 65431, private, group NetNow)");
+                Check(r != null && !r.Enabled && r.Protocol == 6 && r.LocalPorts == "65431" && r.Profiles == 2 && r.Group == Fw.MyGroup, "add (disabled TCP 65431, private, group FireGuard)");
                 var u = r.Clone(); u.Protocol = 17; u.LocalPorts = "65432"; u.Allow = false; u.Direction = Dir.Out; u.Description = "edited"; u.Profiles = 0x7FFFFFFF; u.Enabled = false;
                 Fw.Update(r, u);
                 r = Fw.Rules().SingleOrDefault(x => x.Name == name);
@@ -198,9 +200,9 @@ namespace NetNow
                 var left = Fw.Rules().Where(x => x.Name == name).ToList();
                 Check(left.Count == 1 && left[0].Protocol == 1, "remove one of two same-named rules (the right one)");
                 Fw.Remove(left[0]);
-                Check(!Fw.Rules().Any(x => x.Name == name || x.Name.StartsWith("NetNow-delete-")), "remove, nothing left behind");
+                Check(!Fw.Rules().Any(x => x.Name == name || x.Name.StartsWith("FireGuard-delete-")), "remove, nothing left behind");
             }
-            catch (Exception ex) { W("FAIL exception: " + ex.GetBaseException().Message); ok = false; try { foreach (var x in Fw.Rules().Where(x => x.Name == name || x.Name.StartsWith("NetNow-delete-"))) Fw.Remove(x); } catch { } }
+            catch (Exception ex) { W("FAIL exception: " + ex.GetBaseException().Message); ok = false; try { foreach (var x in Fw.Rules().Where(x => x.Name == name || x.Name.StartsWith("FireGuard-delete-"))) Fw.Remove(x); } catch { } }
             W(ok ? "ALL PASS" : "SOME FAILED");
             if (outFile != null) System.IO.File.WriteAllText(outFile, log.ToString());
             return ok ? 0 : 1;
@@ -208,7 +210,7 @@ namespace NetNow
 
         static void Help()
         {
-            Cli.Out("NetNow " + Kit.Version + " — " + I18n.T("방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리"));
+            Cli.Out("FireGuard " + Kit.Version + " — " + I18n.T("방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리"));
             Cli.Out("");
             Cli.Out("  status                                " + I18n.T("방화벽 켜짐 · 기본 동작 (프로필마다)"));
             Cli.Out("  ports [--listen] [--app " + I18n.T("이름") + "]          " + I18n.T("포트를 쓰는 프로그램 (--listen = 받는 중인 것만)"));

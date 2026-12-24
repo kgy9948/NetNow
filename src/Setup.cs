@@ -212,7 +212,7 @@ namespace NetNow
             {
                 case 0:
                 {
-                    KitForm.Header(f, "NetNow 에 오신 것을 환영합니다", "몇 가지만 고르면 바로 쓸 수 있습니다. 지금 값이 골라져 있으니, 그대로 두려면 '다음'이나 '건너뛰기'를 누르세요.");
+                    KitForm.Header(f, "FireGuard 에 오신 것을 환영합니다", "몇 가지만 고르면 바로 쓸 수 있습니다. 지금 값이 골라져 있으니, 그대로 두려면 '다음'이나 '건너뛰기'를 누르세요.");
                     var c = new TCard(E("모양", "Appearance"), "화면 색과 언어");
                     KitForm.Row(c, "테마", ThemeCombo());
                     KitForm.Full(c, Sub("자동은 Windows 의 밝은/어두운 모드를 따라 심플 라이트 · 심플 다크로 바뀝니다."));
@@ -223,13 +223,13 @@ namespace NetNow
                 }
                 case 1:
                 {
-                    KitForm.Header(f, E("시작", "Startup"), "NetNow 를 열 때와 새 버전에 관한 설정입니다.");
+                    KitForm.Header(f, E("시작", "Startup"), "FireGuard 를 열 때와 새 버전에 관한 설정입니다.");
                     var c = new TCard("처음 열 화면", "창을 열면 바로 보일 화면");
                     KitForm.Row(c, "처음 열 화면", Seg(_start, i => _start = i, StartLabels));
                     f.Controls.Add(c);
                     f.Controls.Add(AutoStart.Card(this));
                     var a = new TCard("관리자 권한");
-                    KitForm.Full(a, L.Text("NetNow 는 방화벽과 규칙을 바꾸기 때문에 실행할 때마다 관리자 권한(UAC)을 묻습니다. 허용해야 실행됩니다.", true, 900));
+                    KitForm.Full(a, L.Text("FireGuard 는 방화벽과 규칙을 바꾸기 때문에 실행할 때마다 관리자 권한(UAC)을 묻습니다. 허용해야 실행됩니다.", true, 900));
                     f.Controls.Add(a);
                     var u = new TCard("업데이트", "GitHub 릴리스에서 새 버전을 확인합니다");
                     KitForm.Full(u, Check("자동으로 확인 (하루 한 번)", _upAuto, v => _upAuto = v));
@@ -288,7 +288,7 @@ namespace NetNow
                 }
                 default:
                 {
-                    KitForm.Header(f, "준비가 끝났습니다", "NetNow 를 쓸 준비가 됐습니다. '시작하기'를 누르세요.");
+                    KitForm.Header(f, "준비가 끝났습니다", "FireGuard 를 쓸 준비가 됐습니다. '시작하기'를 누르세요.");
                     var c = new TCard("이번에 바꾼 것");
                     if (Changes.Count == 0) KitForm.Full(c, L.Text("바꾼 것이 없습니다 — 지금 기본값 그대로 씁니다.", true, 900));
                     foreach (var ch in Changes) KitForm.Row(c, ch.what, L.Text(OnOff(ch.val)));
@@ -324,7 +324,7 @@ namespace NetNow
                     on.Click += (s, e) =>
                     {
                         if (!Dialogs.Confirm(this, I18n.F("{0} 프로필의 방화벽을 켭니다. 다른 보안 프로그램(백신 · VPN)이 방화벽을 대신 맡고 있다면 켜지 않아도 됩니다.", string.Join(" · ", off.Select(p => I18n.T(p.Name)))), "켜기", "취소")) return;
-                        if (!MainForm.CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                        if (!MainForm.CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return; }
                         try { if (!MainForm.IsDemo) foreach (var p in off) Fw.SetEnabled(p.Type, true); Note("방화벽", "꺼진 프로필을 켬"); }
                         catch (Exception ex) { Kit.Log("방화벽 켜기 실패: " + ex.GetBaseException().Message); Dialogs.Error(this, I18n.T("방화벽 켜기") + " — " + ex.GetBaseException().Message); }
                         Go(_step);
@@ -357,7 +357,7 @@ namespace NetNow
             var res = L.Text("", true);
             ex2.Click += (s, e) =>
             {
-                using (var d = new SaveFileDialog { Filter = "NetNow JSON|*.json", FileName = "NetNow-rules-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".json" })
+                using (var d = new SaveFileDialog { Filter = "FireGuard JSON|*.json", FileName = "FireGuard-rules-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".json" })
                 {
                     if (d.ShowDialog(this) != DialogResult.OK) return;
                     try { var rs = MainForm.Rules(); RuleIo.Save(d.FileName, rs); res.Text = I18n.F("규칙 {0}개를 저장했습니다: {1}", rs.Count, d.FileName); Note("규칙 백업", d.FileName); }

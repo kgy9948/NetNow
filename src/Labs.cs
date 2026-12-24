@@ -127,14 +127,15 @@ namespace NetNow
     /// <summary>🧪 일시 차단: 정한 시각까지만 걸리는 차단 규칙. 설명 칸에 끝나는 시각을 적어 두고, 지나면 NetNow 가 지운다</summary>
     public static class TempBlock
     {
-        const string Tag = "NetNow-temp-until:";
+        const string Tag = "FireGuard-temp-until:", OldTag = "NetNow-temp-until:";   // 옛 이름으로 걸어 둔 일시 차단도 제때 풀어야 함
 
         public static DateTime? Until(FwRule r)
         {
             if (!r.Mine || r.Description == null) return null;
-            int i = r.Description.IndexOf(Tag, StringComparison.Ordinal);
+            string tag = r.Description.IndexOf(Tag, StringComparison.Ordinal) >= 0 ? Tag : OldTag;
+            int i = r.Description.IndexOf(tag, StringComparison.Ordinal);
             if (i < 0) return null;
-            var s = r.Description.Substring(i + Tag.Length).Trim().Split(' ')[0];
+            var s = r.Description.Substring(i + tag.Length).Trim().Split(' ')[0];
             return long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ticks) ? new DateTime(ticks, DateTimeKind.Utc).ToLocalTime() : (DateTime?)null;
         }
 
@@ -147,8 +148,8 @@ namespace NetNow
             foreach (var d in new[] { Dir.In, Dir.Out })
                 Fw.Add(new FwRule
                 {
-                    Name = $"NetNow: temp block {Path.GetFileName(app)} ({(d == Dir.In ? "in" : "out")}) until {until:HH:mm}",
-                    Description = Tag + until.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture) + " — " + I18n.F("NetNow 실험실 '일시 차단': {0} 에 풀립니다", until.ToString("g")),
+                    Name = $"FireGuard: temp block {Path.GetFileName(app)} ({(d == Dir.In ? "in" : "out")}) until {until:HH:mm}",
+                    Description = Tag + until.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture) + " — " + I18n.F("FireGuard 실험실 '일시 차단': {0} 에 풀립니다", until.ToString("g")),
                     App = app, Direction = d, Allow = false,
                 });
         }

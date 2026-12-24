@@ -23,7 +23,7 @@ namespace NetNow
         public string Package = "";          // 스토어 앱 규칙이면 그 앱의 SID (프로그램 경로가 비어 있어도 모든 프로그램 규칙이 아님)
         internal object Com;
 
-        public bool Mine => Group == Fw.MyGroup;
+        public bool Mine => Group == Fw.MyGroup || Group == Fw.OldGroup;
         public string ProtocolText => Fw.ProtocolName(Protocol);
         public string PortsText => string.IsNullOrEmpty(LocalPorts) || LocalPorts == "*" ? (string.IsNullOrEmpty(RemotePorts) || RemotePorts == "*" ? I18n.T("모두") : I18n.T("원격 ") + RemotePorts) : LocalPorts;
         public string ProfilesText => Fw.ProfilesName(Profiles);
@@ -40,7 +40,7 @@ namespace NetNow
 
     public static class Fw
     {
-        public const string MyGroup = "NetNow";
+        public const string MyGroup = "FireGuard", OldGroup = "NetNow";   // 옛 이름으로 만든 규칙도 이 앱의 것
         static object _policy;
         static object Policy => _policy ?? (_policy = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2", true)));
 
@@ -166,7 +166,7 @@ namespace NetNow
         /// </summary>
         public static void Remove(FwRule x)
         {
-            string tmp = "NetNow-delete-" + Guid.NewGuid().ToString("N");
+            string tmp = "FireGuard-delete-" + Guid.NewGuid().ToString("N");
             Set(x.Com, "Name", tmp);
             Call(Get(Policy, "Rules"), "Remove", tmp);
             Kit.Log("규칙 삭제: " + x.Name);

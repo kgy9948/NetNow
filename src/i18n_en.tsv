@@ -1,4 +1,4 @@
-# NetNow 영어 표 (한국어 → English)
+# FireGuard 영어 표 (한국어 → English)
 상태	Status
 포트 · 프로그램	Ports and programs
 방화벽 규칙	Firewall rules
@@ -83,7 +83,7 @@ Windows 보안 › 방화벽	Windows Security › Firewall
 모든 규칙	All rules
 켜진 규칙만	Enabled only
 차단 규칙만	Block rules only
-NetNow 가 만든 것	Made by NetNow
+FireGuard 가 만든 것	Made by FireGuard
 새 규칙	New rule
 고치기	Edit
 켜기 · 끄기	On / off
@@ -105,8 +105,8 @@ Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 
 이름을 넣으세요.	Enter a name.
 포트는 TCP · UDP 규칙에서만 쓸 수 있습니다.	Ports only apply to TCP and UDP rules.
 프로필을 하나 이상 고르세요.	Pick at least one profile.
-관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요.	Administrator rights are needed. Run NetNow as administrator.
-관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 NetNow 를 다시 실행해 권한을 허용하세요.	Without admin rights NetNow is read-only. Restart it and allow admin rights to change rules.
+관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요.	Administrator rights are needed. Run FireGuard as administrator.
+관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 FireGuard 를 다시 실행해 권한을 허용하세요.	Without admin rights FireGuard is read-only. Restart it and allow admin rights to change rules.
 방화벽 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리	Firewall status, ports by program and firewall rules
 방화벽 상태 · 포트를 쓰는 프로그램 · 방화벽 규칙 관리	Firewall status, ports by program and firewall rules
 켜짐	On
@@ -143,7 +143,7 @@ Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 
 이 프로그램은 서비스({0})입니다. Windows 가 곧 다시 시작할 수 있습니다.	This program is a service ({0}). Windows may restart it soon.
 끝내기	End
 목록에서 경로를 아는 프로그램을 고르세요.	Pick a program whose path is known.
-{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 NetNow 가 차단 규칙을 지웁니다 (NetNow 가 꺼져 있었다면 다음에 열 때).	Blocks incoming and outgoing connections of {0} for a while. When the time is up NetNow removes the block rules (or the next time it opens, if it was closed).
+{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 FireGuard 가 차단 규칙을 지웁니다 (FireGuard 가 꺼져 있었다면 다음에 열 때).	Blocks incoming and outgoing connections of {0} for a while. When the time is up FireGuard removes the block rules (or the next time it opens, if it was closed).
 15분	15 minutes
 1시간	1 hour
 3시간	3 hours
@@ -178,11 +178,11 @@ Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 
 켜기	On
 🧪 새로 열린 포트 알림	🧪 New open port alerts
 새로 열린 포트 알림	New open port alerts
-NetNow 창이 열려 있는 동안, 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 창 위에 알려 줍니다.	While NetNow is open, shows a notice at the top when a program opens a new port that other devices can reach.
+FireGuard 창이 열려 있는 동안, 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 창 위에 알려 줍니다.	While FireGuard is open, shows a notice at the top when a program opens a new port that other devices can reach.
 4초마다 살펴봅니다. 창을 닫으면 멈춥니다.	Checks every 4 seconds. Stops when the window is closed.
 🧪 연결 기록	🧪 Connection log
 연결 기록	Connection log
-NetNow 창이 열려 있는 동안 새로 맺어진 연결(시각 · 프로그램 · 상대 주소)을 모아 둡니다. 창을 닫으면 사라지니 필요하면 CSV 로 저장하세요.	While NetNow is open, collects new connections (time, program, remote address). The log is lost when the window closes, so save it as CSV if needed.
+FireGuard 창이 열려 있는 동안 새로 맺어진 연결(시각 · 프로그램 · 상대 주소)을 모아 둡니다. 창을 닫으면 사라지니 필요하면 CSV 로 저장하세요.	While FireGuard is open, collects new connections (time, program, remote address). The log is lost when the window closes, so save it as CSV if needed.
 기록 보기	View log
 CSV 저장	Save CSV
 새로 맺어진 연결 {0}개 (최근 것부터)	{0} new connection(s) (newest first)
@@ -190,7 +190,7 @@ CSV 저장	Save CSV
 기록	Log
 {0}개 모임	{0} collected
 🧪 일시 차단	🧪 Temporary block
-포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 NetNow 가 규칙을 지웁니다.	Adds '🧪 Block for a while' to the Ports and programs page. Blocks a program for 15 minutes to 8 hours; NetNow removes the rules when the time is up.
+포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 FireGuard 가 규칙을 지웁니다.	Adds '🧪 Block for a while' to the Ports and programs page. Blocks a program for 15 minutes to 8 hours; FireGuard removes the rules when the time is up.
 모두 지금 풀기	Unblock all now
 지금 걸린 것	Active now
 관리자 권한이 없어 시간이 지나도 규칙을 지우지 못합니다.	Without administrator rights, rules cannot be removed when the time is up.
@@ -213,11 +213,11 @@ Windows 기록 끄기	Turn off Windows auditing
 받는 쪽	Destination
 Windows 의 감사 정책(시스템 설정)을 바꿉니다: '필터링 플랫폼 연결'의 실패 기록을 켭니다.\n\n막힌 연결마다 보안 로그에 기록이 쌓여 로그가 빨리 커지고, 오래된 보안 기록이 먼저 밀려날 수 있습니다. 다 보면 여기서 끄세요.	Changes the Windows audit policy (a system setting): turns on failure auditing for 'Filtering Platform Connection'.\n\nEvery blocked connection adds an entry to the Security log, so it grows quickly and older security entries may be pushed out. Turn it off here when you are done.
 감사 정책을 바꾸지 못했습니다.	Could not change the audit policy.
-NetNow 실험실 '일시 차단': {0} 에 풀립니다	NetNow Labs 'Temporary block': lifted at {0}
-NetNow 규칙 파일이 아닙니다	Not a NetNow rule file
+FireGuard 실험실 '일시 차단': {0} 에 풀립니다	FireGuard Labs 'Temporary block': lifted at {0}
+FireGuard 규칙 파일이 아닙니다	Not a FireGuard rule file
 시스템 유휴	System Idle
 Windows 시스템은 끝낼 수 없습니다.	The Windows system process cannot be ended.
-NetNow 자신입니다. 창을 닫으세요.	This is NetNow itself. Close the window instead.
+FireGuard 자신입니다. 창을 닫으세요.	This is FireGuard itself. Close the window instead.
 {0} 은(는) Windows 가 꼭 필요로 하는 프로그램이라 끝내면 PC 가 멈추거나 다시 시작될 수 있습니다. 서비스라면 Windows '서비스' 관리에서 멈추세요.	{0} is essential to Windows; ending it can freeze or restart the PC. If it is a service, stop it in Windows 'Services'.
 {0}개	{0}
 관리자 권한이 필요합니다 (관리자 터미널에서 실행)	Administrator rights are needed (run in an administrator terminal)
@@ -272,7 +272,7 @@ Windows 시스템 설정(레지스트리)을 바꿉니다: {0}	This changes Wind
 바꾸는 값 (지금 → 새 값)	Values changed (current → new)
 생길 수 있는 문제	Possible problems
 되돌리는 법	How to undo
-이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). NetNow 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.	Turn this switch off or press 'Labs › Revert all' to restore the exact previous values (values that didn't exist are removed). If NetNow has been uninstalled, double-click {0}.
+이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). FireGuard 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.	Turn this switch off or press 'Labs › Revert all' to restore the exact previous values (values that didn't exist are removed). If FireGuard has been uninstalled, double-click {0}.
 바뀐 값은 Windows 를 다시 시작해야 적용됩니다.	Changes take effect after restarting Windows.
 ⚠ 시스템 설정 변경	⚠ System setting change
 이해했고 켭니다	I understand, turn on
@@ -285,7 +285,7 @@ Windows 시스템 설정(레지스트리)을 바꿉니다: {0}	This changes Wind
 모두 되돌리기	Revert all
 되돌릴 시스템 설정 있음	System settings to restore
 바뀐 시스템 설정 없음	No system settings changed
-NetNow 를 지운 뒤에는 {0} 을(를) 실행하면 원래 값으로 돌아갑니다.	After uninstalling NetNow, run {0} to restore the original values.
+FireGuard 를 지운 뒤에는 {0} 을(를) 실행하면 원래 값으로 돌아갑니다.	After uninstalling FireGuard, run {0} to restore the original values.
 실험 기능을 모두 끄고 실험실이 바꾼 Windows 설정을 원래 값으로 되돌립니다. 일시 차단 규칙도 지금 풉니다.	This turns off every lab and restores the Windows settings Labs changed. Temporary blocks are lifted now too.
 실험실을 모두 되돌렸습니다. 네트워크 설정은 Windows 를 다시 시작하면 원래대로 적용됩니다.	Labs fully reverted. Network settings return to normal after restarting Windows.
 바뀐 값 {0}개	{0} value(s) changed
@@ -308,14 +308,14 @@ ping 30번으로 지연 · 흔들림(지터) · 손실을 잽니다.	Measures la
 업데이트 자동 확인	Check for updates automatically
 창을 닫을 때 자동 설치	Install when the window closes
 자동 새로 고침	Auto refresh
-NetNow 에 오신 것을 환영합니다	Welcome to NetNow
+FireGuard 에 오신 것을 환영합니다	Welcome to FireGuard
 몇 가지만 고르면 바로 쓸 수 있습니다. 지금 값이 골라져 있으니, 그대로 두려면 '다음'이나 '건너뛰기'를 누르세요.	Pick a few things and you're ready. The current values are selected; to keep them, press 'Next' or 'Skip'.
 화면 색과 언어	Colors and language
 자동은 Windows 의 밝은/어두운 모드를 따라 심플 라이트 · 심플 다크로 바뀝니다.	Auto follows Windows light/dark mode and switches between Simple Light and Simple Dark.
 자동은 Windows 언어를 따릅니다. 바꾸면 '다음'을 누를 때 창이 새 모양으로 다시 열립니다.	Auto follows the Windows language. If you change it, the window reopens in the new look when you press 'Next'.
-NetNow 를 열 때와 새 버전에 관한 설정입니다.	What happens when NetNow opens, and new versions.
+FireGuard 를 열 때와 새 버전에 관한 설정입니다.	What happens when FireGuard opens, and new versions.
 창을 열면 바로 보일 화면	The page shown when the window opens
-NetNow 는 방화벽과 규칙을 바꾸기 때문에 실행할 때마다 관리자 권한(UAC)을 묻습니다. 허용해야 실행됩니다.	Because NetNow changes the firewall and its rules, it asks for administrator rights (UAC) every time it starts. It runs only if you allow it.
+FireGuard 는 방화벽과 규칙을 바꾸기 때문에 실행할 때마다 관리자 권한(UAC)을 묻습니다. 허용해야 실행됩니다.	Because FireGuard changes the firewall and its rules, it asks for administrator rights (UAC) every time it starts. It runs only if you allow it.
 포트 · 프로그램 화면	Ports and programs page
 자주 바꾸는 보기 설정입니다. 포트 · 프로그램 화면 위쪽에서도 언제든 바꿀 수 있습니다.	View settings you change often. You can also change them any time at the top of the Ports and programs page.
 목록에 보일 줄	Rows shown in the list
@@ -328,7 +328,7 @@ NetNow 는 방화벽과 규칙을 바꾸기 때문에 실행할 때마다 관리
 🧪 ⚙ Windows 설정을 바꾸는 실험 기능	🧪 ⚙ Experiments that change Windows settings
 켜고 '다음'을 누르면 실험실 페이지와 똑같이, 바꿀 값 · 생길 수 있는 문제 · 되돌리는 법을 보여 주고 '이해했고 켭니다'를 눌러야 켜집니다.	When you turn one on and press 'Next', you see the values to change, possible problems and how to undo — just like on the Labs page — and it turns on only after 'I understand, turn on'.
 준비가 끝났습니다	All set
-NetNow 를 쓸 준비가 됐습니다. '시작하기'를 누르세요.	NetNow is ready. Press 'Get started'.
+FireGuard 를 쓸 준비가 됐습니다. '시작하기'를 누르세요.	FireGuard is ready. Press 'Get started'.
 이번에 바꾼 것	What you changed
 바꾼 것이 없습니다 — 지금 기본값 그대로 씁니다.	Nothing changed — the current defaults are kept.
 나중에 바꾸려면	To change later
@@ -429,7 +429,7 @@ UDP 는 접속해 보는 것으로 확인할 수 없어 방화벽만 봅니다	U
 알 수 없는 옵션: {0}	Unknown option: {0}
 (시험용 가짜 방화벽 — 이 PC 의 규칙은 바뀌지 않습니다)	(simulated firewall — the rules of this PC are not changed)
 앱 이름을 넣으세요	Enter an app name
-'{0}' 앱을 찾지 못했습니다. 'netnow apps' 로 이름을 확인하세요.	App '{0}' was not found. Run 'netnow apps' to see the names.
+'{0}' 앱을 찾지 못했습니다. 'fireguard apps' 로 이름을 확인하세요.	App '{0}' was not found. Run 'fireguard apps' to see the names.
 {0} 이(가) 받고 있는 그런 포트가 없습니다.	{0} is not listening on such a port.
 포트가 여럿입니다. --port 로 하나를 고르세요	There are several ports. Pick one with --port
 받는 포트가 없는 앱 {0}개: {1}	Apps without open ports ({0}): {1}
@@ -519,7 +519,7 @@ status · ports · rules · apps 를 JSON 으로	status · ports · rules · app
 확인 창 없이 켜져 규칙을 바로 바꿀 수 있고, 시간이 지난 일시 차단도 제때 풉니다 (지금 한 번만 확인).	Starts without a prompt, so rules can be changed right away and expired temporary blocks are lifted on time (you confirm once, now).
 위와 같고, 켜졌다고 알림을 한 번 보여 줍니다.	The same, and one notification tells you it started.
 허용하면 규칙까지 바꿀 수 있습니다. 취소하면 켜지지 않습니다.	If you allow it, rules can be changed too. If you cancel, it does not start.
-만들어 둔 방화벽 규칙은 NetNow 를 켜지 않아도 Windows 가 부팅 때부터 지킵니다. 그래서 이 방식은 필요 없습니다.	Not needed: Windows enforces your firewall rules from boot, even when NetNow is not running.
-NetNow 열기	Open NetNow
-NetNow 끝내기	Quit NetNow
-NetNow 가 알림 영역에 있습니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	NetNow stays in the notification area. Right-click the icon to quit.
+만들어 둔 방화벽 규칙은 FireGuard 를 켜지 않아도 Windows 가 부팅 때부터 지킵니다. 그래서 이 방식은 필요 없습니다.	Not needed: Windows enforces your firewall rules from boot, even when FireGuard is not running.
+FireGuard 열기	Open FireGuard
+FireGuard 끝내기	Quit FireGuard
+FireGuard 가 알림 영역에 있습니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	FireGuard stays in the notification area. Right-click the icon to quit.

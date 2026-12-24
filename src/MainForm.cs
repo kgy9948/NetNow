@@ -38,7 +38,7 @@ namespace NetNow
             if (!_demo && !DevShot.On) { SetupAuto(); }
             // 첫 실행 설정 마법사 (처음 켤 때 한 번 · 테마 · 언어를 바꿔 창을 다시 만든 뒤 이어서)
             if (!_demo && !DevShot.On && SetupWizard.Pending && Started == null) Shown += (s, e) => BeginInvoke(new Action(() => RunSetup(Math.Max(0, SetupWizard.ResumeStep))));
-            if (!Kit.IsAdmin && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 NetNow 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
+            if (!Kit.IsAdmin && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 FireGuard 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
         }
 
         // ── 데이터 (시연 화면은 예시 값 — 실제 PC 의 주소 · 이름이 찍히지 않게) ──
@@ -98,16 +98,16 @@ namespace NetNow
             {
                 R("Steam", Dir.In, true, @"C:\Program Files (x86)\Steam\steam.exe", 17, "27036"),
                 R("Discord", Dir.Out, true, @"C:\Users\user\AppData\Local\Discord\app-1.0.9\Discord.exe", 256, "*"),
-                R("NetNow: block game.exe (out)", Dir.Out, false, @"D:\Games\game.exe", 256, "*", grp: "NetNow"),
-                R("SNCNow", Dir.In, true, @"C:\Program Files\SNCNow\SNCNow.exe", 6, "8080", 6),
+                R("FireGuard: block game.exe (out)", Dir.Out, false, @"D:\Games\game.exe", 256, "*", grp: "FireGuard"),
+                R("SyncPier", Dir.In, true, @"C:\Program Files\SyncPier\SyncPier.exe", 6, "8080", 6),
                 R("원격 데스크톱 - 사용자 모드(TCP-In)", Dir.In, true, @"%SystemRoot%\system32\svchost.exe", 6, "3389", 0x7FFFFFFF, false, "@FirewallAPI.dll,-28752"),
-                R("NetNow: allow TCP 25565", Dir.In, true, "", 6, "25565", 2, true, "NetNow"),
+                R("FireGuard: allow TCP 25565", Dir.In, true, "", 6, "25565", 2, true, "FireGuard"),
             };
             PortEntry P(string proto, string ip, int port, string state, int pid, string name, string path, string svc = "", string rip = null, int rport = 0) =>
                 new PortEntry { Proto = proto, LocalIp = IPAddress.Parse(ip), LocalPort = port, State = state, Pid = pid, Process = name, Path = path, Services = svc, RemoteIp = rip == null ? null : IPAddress.Parse(rip), RemotePort = rport };
             _dPorts = new List<PortEntry>
             {
-                P("TCP", "0.0.0.0", 8080, "LISTEN", 4120, "SNCNow", @"C:\Program Files\SNCNow\SNCNow.exe"),
+                P("TCP", "0.0.0.0", 8080, "LISTEN", 4120, "SyncPier", @"C:\Program Files\SyncPier\SyncPier.exe"),
                 P("TCP", "0.0.0.0", 25565, "LISTEN", 8812, "java", @"C:\Program Files\Java\bin\java.exe"),
                 P("UDP", "0.0.0.0", 27036, "", 2280, "steam", @"C:\Program Files (x86)\Steam\steam.exe"),
                 P("TCP", "127.0.0.1", 9222, "LISTEN", 3300, "chrome", @"C:\Program Files\Google\Chrome\Application\chrome.exe"),
@@ -137,7 +137,7 @@ namespace NetNow
 
         bool Try(Action a, string what)
         {
-            if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return false; }
             if (_demo) return true;
             try { a(); return true; }
             catch (Exception ex) { Kit.Log(what + " 실패: " + ex.GetBaseException().Message); Dialogs.Error(this, I18n.T(what) + " — " + ex.GetBaseException().Message); return false; }
@@ -294,14 +294,14 @@ namespace NetNow
                 int which = Dialogs.Choose(this, I18n.F("{0} 의 인터넷 · 네트워크 연결을 막습니다.\n{1}", x.Process, x.Path), "나가고 들어오는 연결 모두 막기", "나가는 연결만 막기", "취소");
                 if (which < 0 || which == 2) return;
                 var dirs = which == 0 ? new[] { Dir.In, Dir.Out } : new[] { Dir.Out };
-                if (Try(() => { foreach (var d in dirs) Fw.Add(new FwRule { Name = $"NetNow: block {Path.GetFileName(x.Path)} ({(d == Dir.In ? "in" : "out")})", App = x.Path, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
+                if (Try(() => { foreach (var d in dirs) Fw.Add(new FwRule { Name = $"FireGuard: block {Path.GetFileName(x.Path)} ({(d == Dir.In ? "in" : "out")})", App = x.Path, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
             }
             void AllowPort(PortEntry x)
             {
                 if (x == null || !x.Listening) { Dialogs.Info(this, "목록에서 '받는 중'인 포트를 고르세요."); return; }
                 bool udp = x.Proto.StartsWith("UDP");
                 if (!Dialogs.Confirm(this, I18n.F("들어오는 {0} {1} 포트를 허용하는 규칙을 만듭니다 ({2}). 같은 네트워크의 다른 기기가 이 포트로 접속할 수 있게 됩니다.", udp ? "UDP" : "TCP", x.LocalPort, x.Process), "허용 규칙 만들기")) return;
-                if (Try(() => Fw.Add(new FwRule { Name = $"NetNow: allow {(udp ? "UDP" : "TCP")} {x.LocalPort} ({x.Process})", Protocol = udp ? 17 : 6, LocalPorts = x.LocalPort.ToString(), App = x.Path, Direction = Dir.In, Allow = true }), "허용 규칙 만들기")) Load();
+                if (Try(() => Fw.Add(new FwRule { Name = $"FireGuard: allow {(udp ? "UDP" : "TCP")} {x.LocalPort} ({x.Process})", Protocol = udp ? 17 : 6, LocalPorts = x.LocalPort.ToString(), App = x.Path, Direction = Dir.In, Allow = true }), "허용 규칙 만들기")) Load();
             }
             void BlockRemote(PortEntry x)
             {
@@ -309,7 +309,7 @@ namespace NetNow
                 var ipa = x.RemoteIp.IsIPv4MappedToIPv6 ? x.RemoteIp.MapToIPv4() : x.RemoteIp;
                 string ip = ipa.ToString(), nm = _demo ? "" : Rdns.Name(x.RemoteIp);
                 if (!Dialogs.Confirm(this, I18n.F("{0}{1} 와(과)의 들어오고 나가는 연결을 모두 막는 규칙을 만듭니다. 같은 주소를 쓰는 다른 프로그램 · 웹사이트도 함께 막힐 수 있습니다.", ip, nm == "" ? "" : " (" + nm + ")"), "차단 규칙 만들기", "취소", true)) return;
-                if (Try(() => { foreach (var d in new[] { Dir.In, Dir.Out }) Fw.Add(new FwRule { Name = $"NetNow: block {ip} ({(d == Dir.In ? "in" : "out")})", Description = nm, RemoteAddresses = ip, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
+                if (Try(() => { foreach (var d in new[] { Dir.In, Dir.Out }) Fw.Add(new FwRule { Name = $"FireGuard: block {ip} ({(d == Dir.In ? "in" : "out")})", Description = nm, RemoteAddresses = ip, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
             }
             void KillApp(PortEntry x)
             {
@@ -328,14 +328,14 @@ namespace NetNow
             {
                 if (x == null || string.IsNullOrEmpty(x.Path) || x.Pid <= 4) { Dialogs.Info(this, "목록에서 경로를 아는 프로그램을 고르세요."); return; }
                 var mins = new[] { 15, 60, 180, 480 };
-                int i = Dialogs.Pick(this, I18n.F("{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 NetNow 가 차단 규칙을 지웁니다 (NetNow 가 꺼져 있었다면 다음에 열 때).", x.Process), new[] { I18n.T("15분"), I18n.T("1시간"), I18n.T("3시간"), I18n.T("8시간") }, 1, I18n.T("🧪 잠시 차단"));
+                int i = Dialogs.Pick(this, I18n.F("{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 FireGuard 가 차단 규칙을 지웁니다 (FireGuard 가 꺼져 있었다면 다음에 열 때).", x.Process), new[] { I18n.T("15분"), I18n.T("1시간"), I18n.T("3시간"), I18n.T("8시간") }, 1, I18n.T("🧪 잠시 차단"));
                 if (i < 0) return;
                 if (Try(() => TempBlock.Add(x.Path, mins[i]), "일시 차단")) Load();
             }
             void SaveCsv()
             {
                 if (list.Rows.Count == 0) return;
-                using (var d = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "NetNow-ports-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" })
+                using (var d = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "FireGuard-ports-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" })
                 {
                     if (d.ShowDialog(this) != DialogResult.OK) return;
                     try
@@ -404,7 +404,7 @@ namespace NetNow
             list.Col("사용", 56).Col("이름", 320).Col("방향", 90).Col("동작", 70).Col("프로그램", 200).Col("프로토콜", 80).Col("포트", 120).Col("프로필", 130).Col("그룹", 160);
             var page = ListPage("방화벽 규칙", "Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 맞으면 차단이 이깁니다.", list, out var tools, out var status);
             var dir = new TCombo(150, I18n.T("모든 방향"), I18n.T("들어오는"), I18n.T("나가는"));
-            var kind = new TCombo(170, I18n.T("모든 규칙"), I18n.T("켜진 규칙만"), I18n.T("차단 규칙만"), I18n.T("NetNow 가 만든 것"));
+            var kind = new TCombo(170, I18n.T("모든 규칙"), I18n.T("켜진 규칙만"), I18n.T("차단 규칙만"), I18n.T("FireGuard 가 만든 것"));
             dir.SelectedIndex = 0; kind.SelectedIndex = 0;
             var find = new TInput(200) { Text = _ruleFilterApp ?? "" }; _ruleFilterApp = null;
             var add = Btn("새 규칙", BtnKind.Primary);
@@ -466,7 +466,7 @@ namespace NetNow
                     if (c < 0 || c == 2) return;
                     if (c == 0) pick = sel;
                 }
-                using (var d = new SaveFileDialog { Filter = "NetNow JSON|*.json", FileName = "NetNow-rules-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".json" })
+                using (var d = new SaveFileDialog { Filter = "FireGuard JSON|*.json", FileName = "FireGuard-rules-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".json" })
                 {
                     if (d.ShowDialog(this) != DialogResult.OK) return;
                     try { RuleIo.Save(d.FileName, pick); status.Text = I18n.F("규칙 {0}개를 저장했습니다: {1}", pick.Count, d.FileName); Kit.Log($"규칙 내보내기: {pick.Count}개 → {d.FileName}"); }
@@ -475,9 +475,9 @@ namespace NetNow
             };
             imp.Click += (s, e) =>
             {
-                if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return; }
                 string file;
-                using (var d = new OpenFileDialog { Filter = "NetNow JSON|*.json|*.*|*.*" }) { if (d.ShowDialog(this) != DialogResult.OK) return; file = d.FileName; }
+                using (var d = new OpenFileDialog { Filter = "FireGuard JSON|*.json|*.*|*.*" }) { if (d.ShowDialog(this) != DialogResult.OK) return; file = d.FileName; }
                 List<FwRule> inc;
                 try { inc = RuleIo.Load(file); } catch (Exception ex) { Dialogs.Error(this, I18n.T("규칙 파일을 읽지 못했습니다") + " — " + ex.Message); return; }
                 if (inc.Count == 0) { Dialogs.Info(this, "파일에 가져올 규칙이 없습니다."); return; }
@@ -498,7 +498,7 @@ namespace NetNow
         /// <summary>규칙 만들기 · 고치기 창. 취소하면 null</summary>
         FwRule EditRule(FwRule o)
         {
-            if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return null; }
+            if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return null; }
             var x = o?.Clone() ?? new FwRule { Name = "", Direction = Dir.In, Allow = true, Protocol = 6, Group = Fw.MyGroup };
             TInput name = null, app = null, lp = null, rp = null, ra = null, desc = null;
             TSegment dir = null, act = null; TCombo proto = null; TCheck[] prof = null; TCheck on = null;
@@ -629,11 +629,11 @@ namespace NetNow
             }
 
             // 1) 새로 열린 포트 알림
-            var la = Lab(Labs.ListenAlert, "새로 열린 포트 알림", "NetNow 창이 열려 있는 동안, 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 창 위에 알려 줍니다.");
+            var la = Lab(Labs.ListenAlert, "새로 열린 포트 알림", "FireGuard 창이 열려 있는 동안, 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 창 위에 알려 줍니다.");
             if (Labs.On(Labs.ListenAlert)) Full(la, Sub("4초마다 살펴봅니다. 창을 닫으면 멈춥니다."));
 
             // 2) 연결 기록
-            var cl = Lab(Labs.ConnLog, "연결 기록", "NetNow 창이 열려 있는 동안 새로 맺어진 연결(시각 · 프로그램 · 상대 주소)을 모아 둡니다. 창을 닫으면 사라지니 필요하면 CSV 로 저장하세요.");
+            var cl = Lab(Labs.ConnLog, "연결 기록", "FireGuard 창이 열려 있는 동안 새로 맺어진 연결(시각 · 프로그램 · 상대 주소)을 모아 둡니다. 창을 닫으면 사라지니 필요하면 CSV 로 저장하세요.");
             if (Labs.On(Labs.ConnLog))
             {
                 int n; lock (_watch.Log) n = _watch.Log.Count;
@@ -646,7 +646,7 @@ namespace NetNow
                 };
                 save.Click += (s, e) =>
                 {
-                    using (var d = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "NetNow-connections-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" })
+                    using (var d = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "FireGuard-connections-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".csv" })
                         if (d.ShowDialog(this) == DialogResult.OK) try { _watch.SaveCsv(d.FileName); } catch (Exception ex) { Dialogs.Error(this, ex.Message); }
                 };
                 clear.Click += (s, e) => { lock (_watch.Log) _watch.Log.Clear(); RefreshPage(); };
@@ -654,7 +654,7 @@ namespace NetNow
             }
 
             // 3) 일시 차단
-            var tb = Lab(Labs.TempBlock, "일시 차단", "포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 NetNow 가 규칙을 지웁니다.");
+            var tb = Lab(Labs.TempBlock, "일시 차단", "포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 FireGuard 가 규칙을 지웁니다.");
             if (Labs.On(Labs.TempBlock))
             {
                 var info = L.Text("읽는 중…", true);
@@ -693,14 +693,14 @@ namespace NetNow
                 };
                 setOn.Click += (s, e) =>
                 {
-                    if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                    if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return; }
                     if (!Dialogs.Confirm(this, "Windows 의 감사 정책(시스템 설정)을 바꿉니다: '필터링 플랫폼 연결'의 실패 기록을 켭니다.\n\n막힌 연결마다 보안 로그에 기록이 쌓여 로그가 빨리 커지고, 오래된 보안 기록이 먼저 밀려날 수 있습니다. 다 보면 여기서 끄세요.", "켜기", "취소", true)) return;
                     if (!_demo) { Tweaks.NoteAuditOn(audit == true); if (!BlockedLog.SetAudit(true)) Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다."); }
                     RefreshPage();
                 };
                 setOff.Click += (s, e) =>
                 {
-                    if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                    if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return; }
                     if (!_demo) { if (BlockedLog.SetAudit(false)) Tweaks.ForgetAudit(); else Dialogs.Error(this, "감사 정책을 바꾸지 못했습니다."); }
                     RefreshPage();
                 };
@@ -769,7 +769,7 @@ namespace NetNow
         {
             var o = owner ?? this;
             if (_demo) return false;
-            if (!Kit.IsAdmin) { Dialogs.Error(o, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            if (!Kit.IsAdmin) { Dialogs.Error(o, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return false; }
             List<(string where, string label, string now, string next)> pv;
             try { pv = Tweaks.Preview(tw); } catch (Exception ex) { Dialogs.Error(o, ex.Message); return false; }
             if (pv.Count == 0) { Dialogs.Error(o, "바꿀 대상이 없습니다 (켜져 있는 유선 · 무선 어댑터가 없음)"); return false; }
@@ -778,7 +778,7 @@ namespace NetNow
             var text = I18n.F("Windows 시스템 설정(레지스트리)을 바꿉니다: {0}", I18n.T(tw.Title))
                 + "\n\n" + I18n.T("바꾸는 값 (지금 → 새 값)") + "\n" + list
                 + "\n\n" + I18n.T("생길 수 있는 문제") + "\n" + I18n.T(tw.Risk)
-                + "\n\n" + I18n.T("되돌리는 법") + "\n" + I18n.F("이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). NetNow 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.", Tweaks.RestoreRegFile)
+                + "\n\n" + I18n.T("되돌리는 법") + "\n" + I18n.F("이 스위치를 끄거나 '실험실 › 모두 되돌리기'를 누르면 바꾸기 전 값으로 정확히 돌아갑니다 (원래 없던 값은 지움). FireGuard 를 지운 뒤라면 {0} 을(를) 두 번 눌러 실행하세요.", Tweaks.RestoreRegFile)
                 + "\n\n" + I18n.T("바뀐 값은 Windows 를 다시 시작해야 적용됩니다.");
             if (Dialogs.Custom(o, I18n.T("⚠ 시스템 설정 변경"), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, null, 720) != 0) return false;
             try
@@ -802,7 +802,7 @@ namespace NetNow
         {
             var o = owner ?? this;
             if (_demo) return true;
-            if (!Kit.IsAdmin) { Dialogs.Error(o, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return false; }
+            if (!Kit.IsAdmin) { Dialogs.Error(o, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return false; }
             var errs = Tweaks.Revert(tw.Key);
             Labs.Set(tw.Key, Tweaks.Applied(tw.Key));
             if (errs.Count > 0) { Dialogs.Error(o, I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요.") + "\n\n" + string.Join("\n", errs)); return false; }
@@ -817,12 +817,12 @@ namespace NetNow
             var b = Btn("모두 되돌리기", BtnKind.Danger);
             bool any = !_demo && Tweaks.AnyBackup();
             Row(c, any ? I18n.T("되돌릴 시스템 설정 있음") : I18n.T("바뀐 시스템 설정 없음"), b);
-            if (any) Full(c, Sub(I18n.F("NetNow 를 지운 뒤에는 {0} 을(를) 실행하면 원래 값으로 돌아갑니다.", Tweaks.RestoreRegFile)));
+            if (any) Full(c, Sub(I18n.F("FireGuard 를 지운 뒤에는 {0} 을(를) 실행하면 원래 값으로 돌아갑니다.", Tweaks.RestoreRegFile)));
             b.Click += async (s, e) =>
             {
                 if (_demo) return;
                 if (!Dialogs.Confirm(this, "실험 기능을 모두 끄고 실험실이 바꾼 Windows 설정을 원래 값으로 되돌립니다. 일시 차단 규칙도 지금 풉니다.", "모두 되돌리기", "취소", true)) return;
-                if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. NetNow 를 관리자 권한으로 다시 실행하세요."); return; }
+                if (!Kit.IsAdmin) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return; }
                 b.Enabled = false;
                 var errs = await Task.Run(() =>
                 {

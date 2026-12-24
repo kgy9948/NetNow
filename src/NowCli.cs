@@ -8,7 +8,7 @@ namespace NetNow
 {
     public static class NowCli
     {
-        const string Usage = "netnow apps [list|show|allow|block|reset|conflicts|leftovers|check|setport|stop]";
+        const string Usage = "fireguard apps [list|show|allow|block|reset|conflicts|leftovers|check|setport|stop]";
 
         public static int Run(List<string> a)
         {
@@ -25,9 +25,9 @@ namespace NetNow
 
             NowApp App()
             {
-                if (a.Count == 0) { Cli.Err(I18n.T("앱 이름을 넣으세요") + ": netnow apps " + sub + " <id>"); return null; }
+                if (a.Count == 0) { Cli.Err(I18n.T("앱 이름을 넣으세요") + ": fireguard apps " + sub + " <id>"); return null; }
                 var x = s.Apps.FirstOrDefault(y => y.Id == a[0].ToLowerInvariant()) ?? (s.Apps.Count(y => y.Name.Equals(a[0], StringComparison.OrdinalIgnoreCase)) == 1 ? s.Apps.First(y => y.Name.Equals(a[0], StringComparison.OrdinalIgnoreCase)) : null);
-                if (x == null) Cli.Err(I18n.F("'{0}' 앱을 찾지 못했습니다. 'netnow apps' 로 이름을 확인하세요.", a[0]));
+                if (x == null) Cli.Err(I18n.F("'{0}' 앱을 찾지 못했습니다. 'fireguard apps' 로 이름을 확인하세요.", a[0]));
                 return x;
             }
             // 고를 포트: --port (와 --udp), 없으면 앱의 모든 포트
@@ -117,7 +117,7 @@ namespace NetNow
                 case "setport":
                 {
                     var x = App(); if (x == null) return 1;
-                    if (a.Count < 2 || !int.TryParse(a[1], out int to)) { Cli.Err("netnow apps setport <id> <" + I18n.T("새 포트") + "> [--port " + I18n.T("지금 포트") + "] [--udp]"); return 2; }
+                    if (a.Count < 2 || !int.TryParse(a[1], out int to)) { Cli.Err("fireguard apps setport <id> <" + I18n.T("새 포트") + "> [--port " + I18n.T("지금 포트") + "] [--udp]"); return 2; }
                     var p = One(x); if (p == null) return 1;
                     return Done(NowApps.SetPort(p, to, s, src), I18n.F("{0} 의 포트를 {1} 번으로 바꿨습니다.", x.Name, to), json);
                 }
