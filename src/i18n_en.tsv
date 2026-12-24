@@ -515,3 +515,11 @@ UDP 는 누가 접속했는지 Windows 가 알려 주지 않습니다	Windows do
 고른 규칙 지우기	Delete selected rules
 까닭	Reason
 status · ports · rules · apps 를 JSON 으로	status · ports · rules · apps as JSON
+보기 전용입니다. 규칙을 바꾸거나 시간이 지난 일시 차단을 풀 수 없습니다.	View only. It cannot change rules or lift temporary blocks that have expired.
+확인 창 없이 켜져 규칙을 바로 바꿀 수 있고, 시간이 지난 일시 차단도 제때 풉니다 (지금 한 번만 확인).	Starts without a prompt, so rules can be changed right away and expired temporary blocks are lifted on time (you confirm once, now).
+위와 같고, 켜졌다고 알림을 한 번 보여 줍니다.	The same, and one notification tells you it started.
+허용하면 규칙까지 바꿀 수 있습니다. 취소하면 켜지지 않습니다.	If you allow it, rules can be changed too. If you cancel, it does not start.
+만들어 둔 방화벽 규칙은 NetNow 를 켜지 않아도 Windows 가 부팅 때부터 지킵니다. 그래서 이 방식은 필요 없습니다.	Not needed: Windows enforces your firewall rules from boot, even when NetNow is not running.
+NetNow 열기	Open NetNow
+NetNow 끝내기	Quit NetNow
+NetNow 가 알림 영역에 있습니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	NetNow stays in the notification area. Right-click the icon to quit.

@@ -227,6 +227,7 @@ namespace NetNow
                     var c = new TCard("처음 열 화면", "창을 열면 바로 보일 화면");
                     KitForm.Row(c, "처음 열 화면", Seg(_start, i => _start = i, StartLabels));
                     f.Controls.Add(c);
+                    f.Controls.Add(AutoStart.Card(this));
                     var a = new TCard("관리자 권한");
                     KitForm.Full(a, L.Text("NetNow 는 방화벽과 규칙을 바꾸기 때문에 실행할 때마다 관리자 권한(UAC)을 묻습니다. 허용해야 실행됩니다.", true, 900));
                     f.Controls.Add(a);

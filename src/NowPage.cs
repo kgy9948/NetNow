@@ -137,7 +137,7 @@ namespace NetNow
             refresh.Click += (s, e) => Load();
             open.Click += (s, e) => OpenWeb(Port());
             copy.Click += (s, e) => CopyAddress(Port());
-            void OpenWeb(NowPort p) { var u = p == null ? null : NowApps.OpenUrl(p); if (u != null && !_demo) try { Process.Start("explorer.exe", "\"" + u + "\""); } catch (Exception ex) { Dialogs.Error(this, ex.Message); } }   // 탐색기를 거쳐 브라우저가 관리자 권한을 물려받지 않게
+            void OpenWeb(NowPort p) { var u = p == null ? null : NowApps.OpenUrl(p); if (u != null && !_demo) Kit.Open(u); }   // 탐색기를 거쳐 브라우저가 관리자 권한을 물려받지 않게
             void CopyAddress(NowPort p) { if (p == null) return; string a = NowApps.Address(p, snap.Net); try { Clipboard.SetText(a); status.Text = I18n.F("복사했습니다: {0}", a); } catch { } }
             void Allow(NowPort p) { if (p != null) { var plan = AllowDialog(p, snap); if (plan != null) Do(plan, "Now 앱 포트 허용"); } }
             void Block(NowPort p)

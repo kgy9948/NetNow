@@ -32,6 +32,7 @@ netnow kill 1234                             # 프로그램 끝내기
 netnow apps [--json]                         # Now 앱마다 연 포트와 닿는 범위
 netnow apps allow <앱> --port 8080           # 관리자: 개인 프로필의 같은 네트워크만 허용 (--dry-run 으로 미리 보기)
 netnow apps block|reset <앱>                 # 관리자: 막기 · 바꾼 규칙 되돌리기
+netnow autostart status|off|normal|admin-quiet|admin-notify|admin-uac [--delay 0-300] [--window] [--protected-copy]
 netnow apps conflicts                        # 부딪히는 포트와 비어 있는 포트
 netnow apps check|setport|stop|leftovers     # 접속 확인 · 포트 바꾸기 · 앱에서 닫기 · 남은 규칙
 ```
@@ -40,7 +41,7 @@ netnow apps check|setport|stop|leftovers     # 접속 확인 · 포트 바꾸기
 | 항목 | NetNow |
 |---|---|
 | 관리자 권한 | O (규칙 · 설정을 바꿀 때 — 보기는 일반 권한으로도) |
-| 자동 실행 | X |
+| 자동 실행 | O (로그인하면: 보기 전용 · 관리자 조용히 · 관리자 + 알림 · UAC) |
 | LauncherNow 실행 · 관리 · 업데이트 | O |
 | 자체 자동 업데이트 | O |
 | 추가 테마 · 클로드 에디션 | O · O |

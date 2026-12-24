@@ -35,8 +35,9 @@ namespace NetNow
                 if (Labs.On(Labs.TempBlock) && Kit.IsAdmin) Shown += async (s, e) => { _lastClean = DateTime.Now; int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Fw.Rules()); } catch { return 0; } }); if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false)); };
             }
             ExtraSettings = SetupSettings;
+            if (!_demo && !DevShot.On) { SetupAuto(); }
             // 첫 실행 설정 마법사 (처음 켤 때 한 번 · 테마 · 언어를 바꿔 창을 다시 만든 뒤 이어서)
-            if (!_demo && !DevShot.On && SetupWizard.Pending) Shown += (s, e) => BeginInvoke(new Action(() => RunSetup(Math.Max(0, SetupWizard.ResumeStep))));
+            if (!_demo && !DevShot.On && SetupWizard.Pending && Started == null) Shown += (s, e) => BeginInvoke(new Action(() => RunSetup(Math.Max(0, SetupWizard.ResumeStep))));
             if (!Kit.IsAdmin && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 NetNow 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
         }
 
@@ -70,6 +71,7 @@ namespace NetNow
 
         void SetupSettings(FlowLayoutPanel f)
         {
+            f.Controls.Add(AutoStart.Card(this));
             var c = new TCard("시작 · 처음 설정");
             string[] keys = { "home", "ports", "apps", "rules" };
             var sp = new TSegment(I18n.T("상태"), I18n.T("포트 · 프로그램"), I18n.T("Now 앱"), I18n.T("방화벽 규칙")) { SelectedIndex = Math.Max(0, Array.IndexOf(keys, Kit.Get(StartPageKey, "home"))) };
@@ -83,7 +85,7 @@ namespace NetNow
 
         public static void Demo()
         {
-            _demo = true; DemoApps();
+            _demo = true; DemoApps(); AutoStart.Demo = new AutoState { Mode = "admin-quiet", Copy = true };
             _dProfiles = new List<FwProfile>
             {
                 new FwProfile { Type = 1, Name = Fw.ProfileName(1), Enabled = true, InboundBlock = true },

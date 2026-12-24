@@ -231,6 +231,16 @@ namespace NetNow
         static bool Same(Dictionary<string, object> e, RegTarget x) =>
             string.Equals(MiniJson.Str(e, "path"), x.Path, StringComparison.OrdinalIgnoreCase) && string.Equals(MiniJson.Str(e, "name"), x.Name, StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>이 튜닝이 바꾸는 값인가. 백업 파일은 일반 프로그램도 고칠 수 있으므로, 관리자 권한으로 아무 레지스트리 값이나 쓰게 되지 않도록 정해진 자리만 받음</summary>
+        internal static bool Known(string key, string path, string name)
+        {
+            const string Guid = @"\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}";
+            bool P(string re) => System.Text.RegularExpressions.Regex.IsMatch(path ?? "", "^" + re + "\\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            bool N(params string[] n) => n.Contains(name, StringComparer.OrdinalIgnoreCase);
+            string E(string s) => System.Text.RegularExpressions.Regex.Escape(s);
+            return key == LowLatency ? P(E(Tcpip) + Guid) && N("TcpAckFrequency", "TCPNoDelay") : key == NoThrottle ? P(E(MmProfile)) && N("NetworkThrottlingIndex") : key == NicNoSleep && P(E(NetClass) + @"\\[0-9]{4}") && N("PnPCapabilities");
+        }
+
         /// <summary>되돌리기: 백업에 적힌 값을 정확히 원래대로 (없던 값은 지움). 실패한 항목은 백업에 남겨 다시 시도할 수 있게. 오류 목록</summary>
         public static List<string> Revert(string key)
         {
@@ -242,6 +252,7 @@ namespace NetNow
                 foreach (var e in Entries(b, key))
                 {
                     string path = MiniJson.Str(e, "path"), name = MiniJson.Str(e, "name");
+                    if (!Known(key, path, name)) { Kit.Log("되돌리기: 이 튜닝의 값이 아니라 건드리지 않음 " + path + "\\" + name); continue; }
                     try
                     {
                         using (var k = Open(path, true))
@@ -358,6 +369,8 @@ namespace NetNow
                 using (var k = K(MmProfile)) Check((int)k.GetValue("NetworkThrottlingIndex") == 10, ".reg restores noThrottle");
                 using (var k = K(NetClass + @"\0007")) Check((int)k.GetValue("PnPCapabilities") == 0x100, ".reg restores PnPCapabilities");
 
+                Check(Known(LowLatency, Tcpip + fake, "TCPNoDelay") && Known(NicNoSleep, NetClass + @"\0007", "PnPCapabilities") && Known(NoThrottle, MmProfile, "NetworkThrottlingIndex"), "known values accepted");
+                Check(!Known(LowLatency, @"SYSTEM\CurrentControlSet\Services\evil", "ImagePath") && !Known(LowLatency, Tcpip + fake, "ImagePath") && !Known(LowLatency, Tcpip + fake + @"\..\x", "TCPNoDelay") && !Known(NicNoSleep, MmProfile, "NetworkThrottlingIndex") && !Known("x", MmProfile, "NetworkThrottlingIndex") && !Known(NoThrottle, MmProfile + "\n", "NetworkThrottlingIndex"), "foreign registry paths in the backup file refused");
                 Check(Revert(LowLatency).Count == 0, "lowLatency revert");
                 using (var k = K(Tcpip + fake)) Check(k.GetValue("TcpAckFrequency") == null && (int)k.GetValue("TCPNoDelay") == 0, "lowLatency exact restore (deleted / back to 0)");
                 Check(!Applied(LowLatency) && Applied(NoThrottle), "other tweak still applied");

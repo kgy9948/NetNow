@@ -18,17 +18,25 @@ namespace NetNow
                 UpdateKo = "만들어 둔 방화벽 규칙은 바뀌지 않습니다. NetNow 프로그램만 새 버전으로 바뀝니다.",
                 UpdateEn = "Your firewall rules are not changed. Only the NetNow program itself is updated.",
                 NeedsAdmin = true, ExtraThemes = false, Cli = true,
+                Auto = new AutoStartSpec
+                {
+                    Notes = { ["normal"] = "보기 전용입니다. 규칙을 바꾸거나 시간이 지난 일시 차단을 풀 수 없습니다.", ["admin-quiet"] = "확인 창 없이 켜져 규칙을 바로 바꿀 수 있고, 시간이 지난 일시 차단도 제때 풉니다 (지금 한 번만 확인).", ["admin-notify"] = "위와 같고, 켜졌다고 알림을 한 번 보여 줍니다.", ["admin-uac"] = "허용하면 규칙까지 바꿀 수 있습니다. 취소하면 켜지지 않습니다." },
+                    NoBoot = "만들어 둔 방화벽 규칙은 NetNow 를 켜지 않아도 Windows 가 부팅 때부터 지킵니다. 그래서 이 방식은 필요 없습니다.", OldRun = a => "admin-uac",
+                },
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
+            if (AutoStart.Handle(args, out int ac)) return ac;
+            if (args.Length > 0 && args[0] == "--unregister") return AutoStart.RemoveAll() ? 0 : 1;   // 제거 프로그램이 부름 (방화벽 규칙은 남김)
             if (args.Length >= 2 && args[0] == "--shot-setup") { SetupDev.Shots(args); return 0; }
             if (args.Length >= 2 && args[0] == "--selftest-setup") return SetupDev.SelfTest(args);
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             // 시험용 가짜 방화벽(NETNOW_SIM)이면 권한을 묻지 않음 — 관리자가 아니라 이 PC 의 규칙은 바꿀 수 없음
-            if (!NowApps.Src.Simulated && (Kit.ElevateIfNeeded(args) || !Kit.SingleInstance())) return 0;
-            SetupWizard.CheckFirstRun();
+            var auto = AutoStart.Begin(args);
+            if (!NowApps.Src.Simulated && (AutoStart.Gate(args, auto, true) || !Kit.SingleInstance())) return 0;
+            SetupWizard.CheckFirstRun(); MainForm.Started = auto;
             Kit.RunGui(() => new MainForm());
-            return 0;
+            return Kit.ExitCode;
         }
 
         // ── CLI ──
@@ -43,6 +51,7 @@ namespace NetNow
             {
                 switch (cmd)
                 {
+                    case "autostart": return AutoStart.Cli(a);
                     case "status":
                     {
                         var ps = Fw.Profiles();
@@ -211,6 +220,7 @@ namespace NetNow
             Cli.Out("  import <" + I18n.T("파일") + ".json> [--dry-run]   " + I18n.T("파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)"));
             Cli.Out("  kill <PID>                            " + I18n.T("프로그램 끝내기 (Windows 핵심 프로그램은 거부)"));
             NowCli.Help();
+            Cli.Out("  " + AutoStart.CliHelp); Cli.Out("                                        " + I18n.T("Windows 와 함께 켜기 (관리자 방식은 확인 창이 한 번 뜸)"));
             Cli.Out("  labs [revert]                         " + I18n.T("실험 기능 상태 · 실험실이 바꾼 Windows 설정을 모두 원래대로 (관리자)"));
             Cli.Out("  --json   " + I18n.T("status · ports · rules · apps 를 JSON 으로"));
         }

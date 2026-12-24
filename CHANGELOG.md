@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.7.1 (2026-12-24) — Windows 와 함께 켜기 · Start with Windows
+**베타** · 1.7.0 의 'Now 앱' 화면이 그대로 들어 있습니다. / **Beta**: includes the "Now apps" page of 1.7.0 as it is.
+
+- **로그인할 때 저절로 켜기** (설정 맨 위 › Windows 와 함께 시작): 보기 전용 · 관리자 권한으로 조용히 · 관리자 권한 + 알림 · 켤 때마다 확인 창. 관리자 권한으로 켜 두면 시간이 지난 일시 차단이 제때 풀립니다
+- 저절로 켜졌을 때는 알림 영역에 머물고, 창을 닫아도 끝나지 않습니다. 직접 연 NetNow 는 예전처럼 닫으면 끝납니다
+- **안전장치**: 관리자 권한으로 저절로 켜지는 파일은 다른 프로그램이 바꿀 수 없는 곳에 있어야만 등록됩니다. 앱이 그런 폴더에 없으면 Program Files 아래 관리자만 쓸 수 있는 폴더에 복사본을 두고, 실행하기 전 환경 변수도 깨끗이 비웁니다
+- **업데이트 확인 강화**: 받은 파일이 릴리스에 적힌 SHA-256 과 다르면 지우고 설치하지 않습니다. 관리자 권한일 때는 관리자만 쓸 수 있는 폴더에 받습니다
+- 또 켜면 알림 영역에 숨어 있던 창이 나옵니다. 관리자 권한일 때 연 웹 주소는 보통 권한의 브라우저로 열립니다
+- **실험실 되돌리기**: 되돌리기 파일에 적힌 자리가 이 튜닝이 바꾸는 값이 아니면 건드리지 않습니다
+- 명령줄 `netnow autostart status | off | normal | admin-quiet | admin-notify | admin-uac` (`--delay`, `--window`, `--protected-copy`, `--json`)
+
+---
+- **Start when you sign in** (top of Settings › Start with Windows): view only, silently as administrator, as administrator with a notification, or with the prompt every time. As administrator, expired temporary blocks are lifted on time
+- When started automatically, NetNow stays in the notification area even after you close its window. Opened by you, closing it still quits
+- **Safety**: a file is only registered to start with administrator rights if other programs cannot change it. If the app is not in such a folder, a copy is kept in an administrator-only folder under Program Files, and it starts with a clean set of environment variables
+- **Stricter updates**: a download that does not match the SHA-256 of the release is deleted, not installed. With administrator rights, downloads go to an administrator-only folder
+- Starting the app again brings back the window hidden in the notification area. Web links opened with administrator rights use a normal browser
+- **Undoing lab changes** only touches values those tweaks really change, whatever the backup file says
+- Command line: `netnow autostart status | off | normal | admin-quiet | admin-notify | admin-uac` (`--delay`, `--window`, `--protected-copy`, `--json`)
+
 ## 1.7.0 (2026-12-24) — Now 앱 포트 · Ports of your Now apps
 - **Now 앱 화면**: 이 PC 에 설치했거나 그냥 실행한 Now 앱을 스스로 찾아, 앱마다 어떤 포트를 열었는지 보여 줍니다. 앱이 알려 주면 용도와 웹 주소도 나옵니다
 - **어디까지 닿는지**: 포트마다 이 PC · 집 네트워크 · 인터넷에서 접속할 수 있는지와 그 까닭(받는 주소, 방화벽 규칙, 공유기의 자동 포트 전달), 지금 접속한 기기와 오간 양
