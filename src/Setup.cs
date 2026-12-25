@@ -48,6 +48,8 @@ namespace NetNow
         {
             (Labs.ListenAlert, "새로 열린 포트 알림", "창이 열려 있는 동안 어떤 프로그램이 다른 기기에서 접속할 수 있는 포트를 새로 열면 알려 줍니다."),
             (Labs.ConnLog, "연결 기록", "창이 열려 있는 동안 새로 맺어진 연결을 모아 두고 CSV 로 저장할 수 있습니다."),
+            (Labs.Rewind, "연결 되감기", "어떤 프로그램이 언제 어디에 연결돼 있었는지 이 PC 에만 적어 두고 되돌아봅니다."),
+            (Labs.Practice, "연습 모드", "막는 규칙을 진짜로 넣기 전에 무엇이 막혔을지 적어 봅니다."),
             (Labs.TempBlock, "일시 차단", "프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 규칙을 지웁니다."),
             (Labs.BlockedLog, "차단된 연결 보기", "Windows 방화벽이 막은 연결을 보안 로그에서 읽어 보여 줍니다."),
             (Labs.Quality, "연결 품질 측정", "ping 30번으로 지연 · 흔들림(지터) · 손실을 잽니다."),
@@ -325,7 +327,7 @@ namespace NetNow
                     {
                         if (!Dialogs.Confirm(this, I18n.F("{0} 프로필의 방화벽을 켭니다. 다른 보안 프로그램(백신 · VPN)이 방화벽을 대신 맡고 있다면 켜지 않아도 됩니다.", string.Join(" · ", off.Select(p => I18n.T(p.Name)))), "켜기", "취소")) return;
                         if (!MainForm.CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return; }
-                        try { if (!MainForm.IsDemo) foreach (var p in off) Fw.SetEnabled(p.Type, true); Note("방화벽", "꺼진 프로필을 켬"); }
+                        try { if (!MainForm.IsDemo) NetNow.Changes.Commit(new ChangeSet { Title = I18n.T("방화벽 켜기") }.Do(off.Select(p => Change.Prof(p, true))), NowApps.Src); Note("방화벽", "꺼진 프로필을 켬"); }
                         catch (Exception ex) { Kit.Log("방화벽 켜기 실패: " + ex.GetBaseException().Message); Dialogs.Error(this, I18n.T("방화벽 켜기") + " — " + ex.GetBaseException().Message); }
                         Go(_step);
                     };

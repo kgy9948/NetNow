@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.9.0 (2026-12-25) — 오늘 누가 나갔나 · Who went out today
+- **오늘 누가 나갔나**: 오늘 밖으로 연결한 프로그램과 언제 · 몇 번 · 어디로 갔는지. 이 PC 에만 적고 날이 바뀌면 지웁니다. FireGuard 가 켜져 있던 동안만 보이고, 5초 안에 끝난 연결과 UDP(QUIC) 상대는 빠질 수 있습니다
+- **처음 보는 연결 알림**: 처음 인터넷에 나간 프로그램에 ★ 를 붙입니다. 알림은 기본으로 꺼져 있고, 켜도 모아서 30분에 한 번만, 전체 화면 게임 중에는 알리지 않습니다
+- **이유 적기**: 규칙마다 왜 두었는지 한 줄. 규칙 자체는 바뀌지 않습니다
+- **잠깐만 허용**: 10분 ~ 8시간만 열고 저절로 닫습니다. FireGuard 가 꺼져 있어도 Windows 가 시간에 맞춰 닫고, 그 전에 PC 를 다시 시작하면 그때 닫힙니다. 닫아 줄 장치를 걸지 못하면 열지 않습니다
+- **상황 묶음**: '밖' · '게임' 이나 직접 만든 묶음을 켜면 고른 허용 규칙을 끄고 고른 프로그램을 막습니다. 끝내면 묶음이 바꾼 것만 돌아옵니다. FireGuard 가 꺼지거나 PC 를 다시 시작하면 닫힌 채로 남고, 다음에 관리자 권한으로 켤 때 이어집니다
+- **바꾼 기록 · 되돌리기**: FireGuard 가 바꾼 것을 언제 · 무엇을 · 왜와 함께 남기고 하나씩 되돌립니다. 바꾸는 도중에 앱이나 PC 가 꺼지면 다음에 켤 때 처음대로 돌립니다
+- **갇히지 않게**: 바꾸기 전에 원격 접속 · DNS · DHCP 가 끊기는지 살펴봅니다. 끊길 만한 일은 경고하고, 바꾼 뒤 30초 안에 확인하지 않으면 되돌립니다
+- 🧪 **연결 되감기**: 어떤 프로그램이 언제 어디에 연결돼 있었는지 시각을 골라 봅니다. 프로그램 · 주소 · 포트 · 시각만 이 PC 에, 정한 날수와 크기까지만 둡니다
+- 🧪 **연습 모드**: 막는 규칙을 넣었다면 무엇이 막혔을지만 적습니다. 실제로는 막지 않습니다
+- 명령줄 `today` · `temp` · `situation` · `history` · `note` · `rewind` · `practice`, 바꾸는 명령에 `--dry-run` · `--why` · `--force`. 원격 접속이 끊길 만한 명령은 이제 `--force` 없이는 하지 않습니다
+- 고침: 내보낸 스토어 앱 규칙을 가져올 때 모든 프로그램에 걸리는 규칙이 되던 문제 (1.9.0 에서 내보낸 파일부터)
+
+---
+- **Who went out today**: programs that connected out today, when, how often and where. Kept on this PC only and cleared when the day changes. Only covers the time FireGuard was running; connections shorter than 5 seconds and the other side of UDP (QUIC) may be missed
+- **New programs**: a program that goes to the internet for the first time gets a ★. Notices are off by default; when on, they come together at most every 30 minutes and never during a full-screen game
+- **Reasons**: one line on any rule about why you keep it. The rule itself does not change
+- **Allow briefly**: opens for 10 minutes to 8 hours and closes by itself. Windows closes it on time even if FireGuard is not running, or earlier if the PC restarts. If that safeguard cannot be set, nothing is opened
+- **Situations**: 'Away', 'Game' or your own set switches chosen allow rules off and blocks chosen programs. Ending it brings back only what it changed. If FireGuard stops or the PC restarts, things stay closed until FireGuard next starts as administrator
+- **Change history and undo**: what FireGuard changed, when and why, each with undo. If the app or PC stops in the middle of a change, it is rolled back at the next start
+- **No locking yourself out**: before a change, FireGuard checks whether remote access, DNS or DHCP would be cut off. Risky changes come with a warning and are undone unless you confirm within 30 seconds
+- 🧪 **Connection rewind**: pick a moment and see which program was connected where. Only program, address, port and time, on this PC, up to the days and size you set
+- 🧪 **Practice mode**: notes what a block rule would have blocked. Nothing is really blocked
+- Command line: `today`, `temp`, `situation`, `history`, `note`, `rewind`, `practice`, and `--dry-run`, `--why`, `--force` for commands that change something. Commands that could cut off remote access now need `--force`
+- Fixed: importing an exported Store app rule turned it into a rule for every program (for files exported from 1.9.0 on)
+
 ## 1.8.0 (2026-12-25) — 새 이름 FireGuard · New name: FireGuard
 - **NetNow 의 이름이 FireGuard 로 바뀌었습니다.** 설정과 기록은 그대로 이어집니다. 옛 명령 `netnow` 도 계속 쓸 수 있습니다
 - 아이콘 · 시작 애니메이션 · 강조 색을 새로 만들었습니다

@@ -18,6 +18,8 @@ namespace NetNow
     {
         public List<FwRule> Add = new List<FwRule>(), Disable = new List<FwRule>(), Enable = new List<FwRule>(), Remove = new List<FwRule>();
         public List<string> Notes = new List<string>();
+        /// <summary>바꾼 기록에 남는 한 묶음으로</summary>
+        public ChangeSet ToSet(string title) => new ChangeSet { Title = title }.Do(Add.Select(Change.Add)).Do(Enable.Select(r => Change.Enable(r, true))).Do(Disable.Select(r => Change.Enable(r, false))).Do(Remove.Select(Change.Remove));
         public bool Empty => Add.Count + Disable.Count + Enable.Count + Remove.Count == 0;
         public List<string> Lines()
         {
@@ -102,18 +104,10 @@ namespace NetNow
         static List<string> OffList(INowSource src) { try { return (MiniJson.Arr(MiniJson.Parse(src.Get(OffKey))) ?? new List<object>()).OfType<string>().ToList(); } catch { return new List<string>(); } }
 
         /// <summary>계획을 실행. 중간에 실패하면 한 일을 되돌리고 예외를 던짐</summary>
-        public static void Apply(FwPlan plan, INowSource src)
+        public static void Apply(FwPlan plan, INowSource src, ChangeSet set = null)
         {
-            var undo = new Stack<Action>();
             var signs = plan.Disable.Select(Sign).ToList();
-            try
-            {
-                foreach (var r in plan.Add) { src.Add(r); var x = r; undo.Push(() => src.Remove(src.Rules().LastOrDefault(y => RuleIo.Same(y, x) && y.Description == x.Description) ?? x)); }   // 방화벽에 정말 들어간 규칙을 다시 찾아 지움
-                foreach (var r in plan.Enable) { src.SetEnabled(r, true); var x = r; undo.Push(() => src.SetEnabled(x, false)); }
-                foreach (var r in plan.Disable) { src.SetEnabled(r, false); var x = r; undo.Push(() => src.SetEnabled(x, true)); }
-                foreach (var r in plan.Remove) { var copy = r.Clone(); copy.Com = null; src.Remove(r); undo.Push(() => src.Add(copy)); }
-            }
-            catch { while (undo.Count > 0) try { undo.Pop()(); } catch { } throw; }
+            Changes.Commit(set ?? plan.ToSet(I18n.T("Now 앱 포트 규칙 바꾸기")), src);   // 하나라도 실패하면 처음대로
             if (signs.Count + plan.Enable.Count > 0)
             {
                 var off = OffList(src).Except(plan.Enable.Select(Sign)).Union(signs).ToList();

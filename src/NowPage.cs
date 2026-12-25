@@ -111,6 +111,8 @@ namespace NetNow
             }
             bool Do(FwPlan plan, string what)
             {
+                // 원격 접속이 끊길 만한 일이면 한 번 더 보여 주고, 30초 안에 확인하지 않으면 되돌림
+                if (!_demo && src.CanEdit) try { if (Guard.Danger(Guard.Check(plan.ToSet(I18n.T(what)), src))) { var set = plan.ToSet(I18n.T(what)); bool did = Change(set, "", plan.Notes, "실행", true, run: () => NowApps.Apply(plan, src, set)); Load(); return did; } } catch (Exception ex) { Kit.Log("살펴보기 실패: " + ex.Message); }
                 if (!src.CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return false; }
                 try { NowApps.Apply(plan, src); Load(); return true; }
                 catch (Exception ex) { Kit.Log(what + " 실패: " + ex.GetBaseException().Message); Dialogs.Error(this, I18n.T("규칙을 바꾸지 못해 처음대로 되돌렸습니다") + " — " + ex.GetBaseException().Message); Load(); return false; }
@@ -272,7 +274,7 @@ namespace NetNow
             d.Notes.Add(new PortApp { Id = "sncnow", Name = "SyncPier", Pid = 4120, Exe = snc, SetPort = "set port {port}", Stop = "stop", Ports = { new PortInfo { Port = 8080, Purpose = "웹 · 파일 서버", PurposeEn = "Web and file server", WebPath = "/" }, new PortInfo { Port = 2121, Purpose = "FTP", PurposeEn = "FTP" } } });
             d.Notes.Add(new PortApp { Id = "remotenow", Name = "FarHand", Pid = 5200, Exe = rem, SetPort = "port {port}", Ports = { new PortInfo { Port = 9400, Purpose = "휴대폰 연결", PurposeEn = "Phone connection" }, new PortInfo { Port = 45454, Proto = "udp", Purpose = "기기 찾기", PurposeEn = "Device discovery" } } });
             d.Notes.Add(new PortApp { Id = "sharenow", Name = "PassOver", Pid = 6100, Exe = shr, Ports = { new PortInfo { Port = 5758, Purpose = "파일 받기", PurposeEn = "Receiving files" }, new PortInfo { Port = 5757, Scope = "pc", Purpose = "명령줄 연결", PurposeEn = "Command line link" } } });
-            NowApps.Src = d;
+            NowApps.Src = d; DemoToday(d);
         }
         static List<NowApps.Step> DemoSteps(NowPort p) => new List<NowApps.Step> { new NowApps.Step { State = 1, Text = I18n.F("{0} 이(가) {1} {2} 포트를 받고 있습니다 ({3})", p.App.Name, p.Proto, p.Port, p.Families) }, new NowApps.Step { State = 1, Text = I18n.F("이 PC 에서 {0}:{1} 접속", "127.0.0.1", p.Port) }, new NowApps.Step { State = 1, Text = I18n.F("집 네트워크 주소 {0}:{1} 로 접속", "192.168.0.10", p.Port) }, new NowApps.Step { State = 1, Text = I18n.T("집 네트워크의 다른 기기") + " — " + p.HomeWhy }, new NowApps.Step { State = p.Internet == Reach.Yes ? 1 : p.Internet == Reach.No ? 0 : -1, Text = I18n.T("인터넷") + " — " + p.NetWhy } };
         IEnumerable<KeyValuePair<string, Action>> AppDialogs()

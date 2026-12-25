@@ -523,3 +523,257 @@ status · ports · rules · apps 를 JSON 으로	status · ports · rules · app
 FireGuard 열기	Open FireGuard
 FireGuard 끝내기	Quit FireGuard
 FireGuard 가 알림 영역에 있습니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	FireGuard stays in the notification area. Right-click the icon to quit.
+# 1.9.0
+바꿀 것이 없습니다.	There is nothing to change.
+바뀌는 것 {0}개	{0} changes
+끊기는 것이 없는지 살펴보는 중…	Checking that nothing gets cut off…
+끊겨도 괜찮습니다 (바꾼 뒤 30초 안에 확인하지 않으면 저절로 되돌립니다)	I accept losing the connection (undone by itself unless you confirm within 30 seconds)
+왜 바꾸나요? (비워 두어도 됩니다 · 나중에 규칙 목록에서 보입니다)	Why? (optional, shown later in the rule list)
+✓ 원격 접속과 인터넷 연결에 필요한 길은 그대로입니다.	✓ What remote access and the internet connection need stays as it is.
+위의 경고를 읽고 '끊겨도 괜찮습니다'를 켜야 실행할 수 있습니다.	Read the warning above and tick 'I accept losing the connection' first.
+바꾸지 못해 처음대로 되돌렸습니다	The change failed and everything was put back
+지금 끝내기	End now
+{0} 에 바꾼 것을 되돌립니다.	Undoes the change made at {0}.
+{0}초 뒤에 저절로 되돌립니다. 원격으로 보고 있다면 화면이 계속 움직이는지 확인하세요.	Undone by itself in {0} seconds. If you are connected remotely, check that the picture still moves.
+연결이 살아 있나요?	Are you still connected?
+'{0}' 을(를) 실행했습니다.	Done: {0}
+그대로 둠	Keep it
+되돌렸습니다: {0}	Undone: {0}
+끝내지 못한 일을 되돌렸습니다: {0}	An unfinished change was undone: {0}
+확인을 받지 못해 되돌렸습니다: {0}	Undone because nobody confirmed it: {0}
+닫았습니다: {0}	Closed: {0}
+상황 묶음 '{0}' 이(가) 시간이 지나 끝났습니다.	The situation '{0}' has ended.
+바꾼 기록	Change history
+지금 상황	Situation
+밖이나 게임처럼 잠시 더 닫아 두고 싶을 때 한 번에 바꾸고, 끝나면 평소대로 돌아갑니다.	Close more things at once while you are away or playing, and go back to normal afterwards.
+평소 (집)	Normal (home)
+묶음 고치기	Edit situations
+상황	Situation
+'{0}' 이(가) {1} 부터 켜져 있습니다 — 끈 허용 규칙 {2}개 · 막은 프로그램 {3}개.	'{0}' has been on since {1} — {2} allow rules off, {3} programs blocked.
+{0} 에 평소대로 돌아갑니다.	Back to normal at {0}.
+'평소 (집)'를 누를 때까지 이어집니다.	Stays on until you choose 'Normal (home)'.
+그때 FireGuard 가 꺼져 있으면 닫힌 채로 두었다가, 다음에 관리자 권한으로 켤 때 되돌립니다.	If FireGuard is not running then, things stay closed until it next starts as administrator.
+지금은 '공용' 네트워크입니다. 믿을 수 없는 곳이라면 '밖'을 켜 두세요.	You are on a 'Public' network. If you do not trust it, switch 'Away' on.
+지금 닫기	Close now
+직접 끝냄	ended by hand
+잠깐 연 것	Open for now
+{0}분 남음	{0} min left
+FireGuard 가 꺼져 있어도 시간이 되면 Windows 가 닫고, 그 전에 PC 를 다시 시작하면 그때 닫힙니다.	Windows closes it at the end time even if FireGuard is not running, or earlier if the PC restarts.
+FireGuard 가 바꾼 것	Changed by FireGuard
+언제 · 무엇을 · 왜 바꿨는지 보고 되돌립니다.	See when, what and why, and undo it.
+보기	Show
+처음 보는 프로그램	New programs
+{0}개가 인터넷에 연결했습니다.	{0} connected to the internet.
+상황 묶음 끝내기	End situation
+묶음이 바꾼 것만 평소대로 돌립니다. 그 사이 직접 바꾼 규칙은 그대로 둡니다.	Only what the situation changed goes back. Rules you changed meanwhile are left alone.
+평소대로	Back to normal
+상황 묶음 켜기	Switch situation on
+먼저 켜져 있던 '{0}' 을(를) 평소대로 돌린 뒤에 켭니다.	'{0}' is on now and is ended first.
+묶음은 더 닫기만 합니다. FireGuard 가 꺼지거나 PC 를 다시 시작해도 닫힌 채로 남고, 다음에 켤 때 되돌립니다.	A situation only closes things. If FireGuard stops or the PC restarts, they stay closed until FireGuard next starts.
+{0} 뒤에 평소대로 돌아갑니다.	Back to normal after {0}.
+{0}시간	{0} h
+{0}분	{0} min
+아직 고른 것 없음	nothing chosen yet
+끌 규칙 {0}개 · 막을 프로그램 {1}개	{0} rules off, {1} programs blocked
++ 새 묶음	+ New situation
+어떤 묶음을 고칠까요?	Which situation do you want to edit?
+켜져 있는 묶음입니다. 먼저 '평소 (집)'로 돌린 뒤에 고치세요.	This situation is on. Go back to 'Normal (home)' before editing it.
+묶음 지우기	Delete situation
+상황 묶음	Situation
+상황 묶음: {0}	Situation: {0}
+이 묶음을 켜면 무엇을 닫을지 고르세요. 지금은 저장만 하고 방화벽은 바꾸지 않습니다.	Choose what this situation closes. This only saves your choice; the firewall does not change now.
+끌 허용 규칙 (다른 기기가 들어오는 길)	Allow rules to switch off (ways in for other devices)
+알아 둘 것	Note
+원격 접속 — 끄면 끊길 수 있음	Remote access: may cut you off
+막을 프로그램 (밖으로 나가지 못하게 · 오늘 인터넷에 나간 것부터)	Programs to keep from connecting out (today's first)
+프로그램 더하기	Add program
+끝낼 때까지	Until I end it
+{0} 뒤 평소대로	Normal after {0}
+이 묶음을 지웁니다. 방화벽 규칙은 바뀌지 않습니다.	Deletes this situation. Firewall rules do not change.
+잠깐만 허용	Allow briefly
+{0} 에 다른 기기가 접속하는 것을 정한 시간만 허용합니다. 시간이 되면 저절로 닫힙니다.	Lets other devices connect to {0} for a set time only. It closes by itself.
+얼마 동안	For how long
+이 포트만 ({0} {1})	This port only ({0} {1})
+이 프로그램의 모든 포트	All ports of this program
+여는 범위	What to open
+집 밖에서 오는 접속도 방화벽이 들여보냅니다. 암호를 걸어 두었는지 먼저 확인하세요.	Connections from outside your home are let in too. Make sure a password is set first.
+열기	Open
+아직 FireGuard 가 바꾼 것이 없습니다.	FireGuard has not changed anything yet.
+FireGuard 가 방화벽에 한 일입니다 (최근 {0}번까지). 고르면 자세히 보입니다.	What FireGuard did to the firewall (last {0}). Select one for details.
+고른 것 되돌리기	Undo selected
+언제	When
+무엇을	What
+왜	Why
+되돌림	Undone
+저절로	automatic
+명령줄	command line
+이미 되돌린 것입니다.	This was already undone.
+저절로 닫힌 일은 되돌리지 않습니다. 필요하면 다시 여세요.	Automatic closing cannot be undone. Open it again if you need it.
+목록에서 규칙을 고르세요.	Select a rule in the list.
+'{0}' 규칙을 왜 두었는지 적어 두세요. 방화벽 규칙은 바뀌지 않고 이 PC 에만 남습니다.	Note why you keep the rule '{0}'. The rule itself does not change; the note stays on this PC.
+마지막으로 적은 때: {0}	Last written: {0}
+이유 적기	Note a reason
+이유	Reason
+바꾸지 않았습니다. 끊겨도 괜찮으면 --force 를 붙이세요.	Nothing was changed. Add --force if being cut off is fine.
+처음	First
+마지막	Last
+오늘 {0} 동안 지켜봄 (FireGuard 가 켜져 있던 동안만)	Watched for {0} today (only while FireGuard runs)
+잠깐 열어 둔 것이 없습니다.	Nothing is open briefly.
+그런 묶음이 없습니다: {0}	No such situation: {0}
+묶음이 비어 있습니다. FireGuard 창의 '상태 › 묶음 고치기'에서 닫을 것을 고르세요.	This situation is empty. Choose what it closes under 'Status › Edit situations' in the FireGuard window.
+되돌릴 수 있는 기록이 아닙니다.	This entry cannot be undone.
+바꾸지 않았습니다. 정말 지우려면 --yes 를 붙이세요.	Nothing was changed. Add --yes to really delete.
+{0} 부터 · 막혔을 연결 {1}번	since {0} · {1} connections would have been blocked
+연습 중인 규칙이 없습니다.	No rule is being practised.
+오늘 밖으로 연결한 프로그램	programs that connected out today
+잠깐만 허용 (관리자)	allow briefly (administrator)
+잠깐 연 것 보기 · 지금 닫기	what is open briefly, close it now
+상황 묶음 (관리자)	situations (administrator)
+FireGuard 가 바꾼 기록 · 되돌리기	what FireGuard changed, undo
+규칙에 이유 적기	note a reason on a rule
+🧪 되감기 · 연습 결과	🧪 rewind and practice results
+바꾸는 명령에 함께: --dry-run (보기만) · --why "이유" · --force (끊길 수 있다는 경고를 넘김)	With commands that change something: --dry-run (only show) · --why "reason" · --force (ignore the cut-off warning)
+이 PC 포트	local port
+상대 포트	remote port
+상대 주소	Remote address
+'{0}' 프로필에서 규칙이 없는 {1} 연결	{1} connections without a rule, '{0}' profile
+다른 FireGuard 가 방화벽을 바꾸는 중입니다. 잠시 뒤 다시 하세요.	Another FireGuard is changing the firewall. Try again in a moment.
+'{0}' 규칙이 그 사이에 바뀌었거나 없어졌습니다	The rule '{0}' has changed or gone meanwhile
+{0} (도중에 꺼져서 되돌림)	{0} (interrupted, undone)
+되돌리기: {0}	Undo: {0}
+'{0}' 규칙은 그 뒤에 바뀌었거나 없어져서 그대로 둡니다.	The rule '{0}' has changed or gone since then and is left alone.
+지금 상태를 읽지 못해, 바꾼 뒤 원격 접속이 끊기는지 확인하지 못했습니다.	The current state could not be read, so it is unknown whether remote access would be cut off.
+원격 데스크톱	Remote Desktop
+지금 {0} 에 접속해 있는 다른 기기 {1}대가 끊깁니다 ({2} {3} 포트). 원격으로 이 PC 를 쓰고 있다면 여기서 갇힙니다.	{1} other device(s) connected to {0} right now would be cut off ({2} port {3}). If you are using this PC remotely, you would be locked out.
+원격 접속 프로그램 {0} 에 다른 기기가 접속하지 못하게 됩니다 ({1} {2} 포트).	Other devices could no longer reach the remote access program {0} ({1} port {2}).
+원격 접속 프로그램 {0} 이(가) 밖으로 연결하지 못하게 됩니다.	The remote access program {0} could no longer connect out.
+{0} 은(는) 원격 접속에 쓰는 프로그램입니다. 이 PC 를 밖에서 쓰고 있다면 끊길 수 있습니다.	{0} is used for remote access. If you use this PC from elsewhere, you may be cut off.
+이 PC 안에서 프로그램끼리 주고받는 주소(127.0.0.1)를 막습니다. 여러 프로그램이 멈출 수 있습니다.	This blocks the address programs use inside this PC (127.0.0.1). Several programs may stop working.
+FireGuard 자신에게 거는 규칙입니다. 업데이트를 받지 못할 수 있습니다.	This rule is about FireGuard itself. It may no longer get updates.
+인터넷 주소 찾기(DNS)가 막힙니다. 거의 모든 인터넷 연결이 되지 않습니다.	Looking up internet addresses (DNS) would be blocked. Almost nothing on the internet would work.
+공유기에서 IP 주소 받기(DHCP)가 막힙니다. 곧 네트워크가 끊길 수 있습니다.	Getting an IP address from the router (DHCP) would be blocked. The network may soon stop.
+허용 규칙이 없는 모든 프로그램이 인터넷에 접속하지 못합니다. 브라우저 · 게임 · 업데이트도 막힐 수 있습니다.	Every program without an allow rule loses the internet. Browsers, games and updates may be blocked too.
+규칙이 없는 포트에도 다른 기기가 접속할 수 있게 됩니다.	Other devices can also reach ports that have no rule.
+'{0}' 규칙은 모든 프로그램의 모든 포트를 누구에게나 엽니다.	The rule '{0}' opens every port of every program to anyone.
+'{0}' 은(는) FireGuard 가 잠깐 걸어 둔 규칙입니다. 상태 화면에서 끝내는 편이 안전합니다.	FireGuard set '{0}' for a while. It is safer to end it on the Status page.
+잠시 차단: {0} ({1} 까지)	Blocked for a while: {0} (until {1})
+일시 차단 풀림 (시각 지남)	Temporary block lifted (time over)
+오늘 누가 나갔나	Who went out today
+오늘	Today
+방화벽 끄기	Turn firewall off
+기본 동작 바꾸기: {0}	Change default action: {0}
+{0} {1} 포트 허용	Allow {0} port {1}
+{0} 차단	Block {0}
+{0} 허용	Allow {0}
+막기	Block
+새 규칙: {0}	New rule: {0}
+규칙 고치기: {0}	Edit rule: {0}
+규칙 {0}개 켜기	Turn on {0} rule(s)
+규칙 {0}개 끄기	Turn off {0} rule(s)
+규칙 {0}개 지우기	Delete {0} rule(s)
+Windows 기본 규칙이 들어 있습니다. 지우는 대신 '켜기 · 끄기'로 끄는 것을 권장합니다.	This includes built-in Windows rules. Turning them off is better than deleting them.
+🧪 막을 규칙 연습	🧪 Practise a block rule
+방화벽에 넣지 않고, 넣었다면 무엇이 막혔을지만 적습니다.	Not added to the firewall. Only notes what it would have blocked.
+이유 (왜 두는 규칙인지 · 이 PC 에만 남음)	Reason (why you keep this rule, stays on this PC)
+연결 되감기	Connection rewind
+어떤 프로그램이 언제 어디에 연결돼 있었는지 이 PC 에만 적어 두고, 시각을 골라 되돌아봅니다.	Keeps on this PC only which program was connected where and when, and lets you pick a moment to look back.
+프로그램 · 주소 · 포트 · 시각만 이 PC 의 데이터 폴더에 적고 어디에도 보내지 않습니다. UDP(QUIC) 상대와 5초 안에 끝난 연결은 보이지 않습니다.	Only program, address, port and time are kept, in this PC's data folder, and never sent anywhere. The other side of UDP (QUIC) and connections shorter than 5 seconds are not visible.
+모든 포트	all ports
+모든 네트워크	all networks
+연습 모드	Practice mode
+막는 규칙을 진짜로 넣기 전에, 넣었다면 무엇이 막혔을지 며칠 동안 적어 봅니다.	Before adding a block rule for real, note for a few days what it would have blocked.
+풀기	Lift
+Now 앱 포트 규칙 바꾸기	Change Now app port rules
+Now 앱 포트 허용	Allow Now app port
+Now 앱 포트 차단	Block Now app port
+Now 앱 규칙 되돌리기	Reset Now app rules
+남은 규칙 지우기	Delete leftover rules
+허용 규칙이 없는 나가는 연결 모두	All outgoing connections without an allow rule
+연습은 막는 규칙만 됩니다	Only block rules can be practised
+연습은 {0}개까지 둘 수 있습니다	Up to {0} rules can be practised
+FireGuard 를 지움	FireGuard removed
+어떤 프로그램이 언제 어디에 연결돼 있었는지 이 PC 에만 적어 두고 되돌아봅니다.	Keeps on this PC which program was connected where and when, to look back later.
+막는 규칙을 진짜로 넣기 전에 무엇이 막혔을지 적어 봅니다.	Notes what a block rule would have blocked before you add it for real.
+밖	Away
+게임	Game
+상황 묶음 켜기: {0}	Situation on: {0}
+'{0}' 규칙이 바뀌었거나 없어져서 건너뜁니다. 묶음을 다시 고르세요.	The rule '{0}' has changed or gone and is skipped. Edit the situation to choose again.
+상황 묶음 '{0}' 이(가) 켜져 있는 동안만	only while the situation '{0}' is on
+'{0}' 묶음으로 바꿈	switched to '{0}'
+상황 묶음 끝: {0}	Situation ended: {0}
+시간이 지남	time over
+주인 없는 상황 묶음 규칙 지우기	Delete leftover situation rules
+프로그램이나 포트를 고르세요	Choose a program or a port
+1분 ~ 24시간 사이로 고르세요	Choose between 1 minute and 24 hours
+잠깐만 허용: {0} ({1} 까지)	Allowed briefly: {0} (until {1})
+{0} 까지만 열어 둠 (FireGuard '잠깐만 허용')	open until {0} only (FireGuard 'Allow briefly')
+차단 규칙 '{0}' 은(는) 그대로 둡니다. 이 규칙 때문에 계속 막힐 수 있습니다.	The block rule '{0}' is left as it is. It may still block the connection.
+시간이 되면 닫아 줄 Windows 작업을 만들지 못해 열지 않았습니다.	Not opened, because the Windows task that would close it again could not be created.
+닫음: {0} — {1}	Closed: {0} — {1}
+PC 를 다시 시작함	PC restarted
+주인 없는 '잠깐만 허용' 규칙 지우기	Delete leftover 'Allow briefly' rules
+처음 보는 프로그램 {0}개가 인터넷에 연결했습니다: {1}	{0} new program(s) connected to the internet: {1}
+어디로	Where to
+만든이	Made by
+오늘 밖으로 연결한 프로그램입니다. 이 PC 에만 적고, 날이 바뀌면 지웁니다.	Programs that connected out today. Kept on this PC only and cleared when the day changes.
+인터넷에 나간 것	To the internet
+집 네트워크까지 모두	Home network too
+처음 보는 것만	New ones only
+어디로 갔나	Where it went
+알겠음	Got it
+기록 · 알림	Record and notices
+기록이 꺼져 있습니다. '기록 · 알림'에서 켤 수 있습니다.	Recording is off. Turn it on under 'Record and notices'.
+인터넷 {0}곳	{0} internet
+나가는 차단 있음	blocked outgoing
+허용 규칙 있음	allow rule
+프로그램 {0}개	{0} programs
+처음 보는 것 {0}	{0} new
+{0}시간 {1}분	{0} h {1} min
+{0} 까지는 쓰던 프로그램을 외우는 중	learning your programs until {0}
+오늘 {0} ~ {1} · 밖으로 {2}번 · 들어온 연결 {3}번	Today {0} – {1} · {2} out · {3} in
+쓰는 DNS 서버에 이 주소들의 이름을 묻습니다. 누르지 않으면 묻지 않습니다.	Asks your DNS server for the names of these addresses. Nothing is asked unless you press this.
+오늘 누가 나갔나 적기	Record who goes out today
+FireGuard 가 켜져 있는 동안 5초마다 연결 목록을 읽습니다. 5초 안에 끝난 연결과 UDP(QUIC) 상대는 보이지 않을 수 있습니다.	Reads the connection list every 5 seconds while FireGuard runs. Connections shorter than that and the other side of UDP (QUIC) may be missed.
+처음 보는 프로그램이 나가면 알리기	Tell me when a new program goes out
+끄면 이 화면에 ★ 로만 표시합니다. 켜도 모아서 30분에 한 번만, 전체 화면 게임이나 영상 중에는 알리지 않습니다.	When off, new ones are only marked ★ here. When on, they are told together, at most every 30 minutes and never during a full-screen game or video.
+오늘 기록 지우기	Clear today
+아는 프로그램 다시 외우기	Relearn programs
+외워 둔 프로그램을 모두 잊고, 하루 동안 다시 외웁니다.	Forgets all known programs and learns them again for a day.
+다시 외우기	Relearn
+🧪 연습만 (막지 않고 적기)	🧪 Practise only (note, do not block)
+🧪 연습에 넣었습니다: {0}. 실제로는 막지 않습니다.	🧪 Practising: {0}. Nothing is really blocked.
+되감아 보기	Look back
+모두 지우기	Delete all
+적어 둔 연결 기록을 모두 지웁니다. 되돌릴 수 없습니다.	Deletes all recorded connections. This cannot be undone.
+{0}일 동안	{0} day(s)
+많아도 {0} MB	at most {0} MB
+지금 {0}	now {0}
+남겨 둘 만큼	Keep
+아직 적힌 것이 없습니다. 켠 뒤 몇 분 지나면 볼 수 있습니다.	Nothing recorded yet. Look again a few minutes after switching it on.
+🧪 연결 되감기	🧪 Connection rewind
+바로 그때	That minute
+앞뒤 5분	± 5 min
+앞뒤 30분	± 30 min
+하루 전체	Whole day
+연결 {0}개 · 프로그램 {1}개	{0} connections · {1} programs
+이때는 FireGuard 가 꺼져 있어 기록이 없습니다.	FireGuard was not running then, so there is no record.
+이날은 정한 크기를 다 써서 도중에 멈췄습니다.	Recording stopped that day because the size limit was reached.
+줄을 누르거나 ← → 로 시각을 고르세요. 빗금은 보고 있지 않던 시간입니다.	Click the strip or press ← → to choose a time. Hatched parts were not watched.
+시작	Start
+끝	End
+곳	Place
+연결	Links
+막혔을 것 보기	Would be blocked
+진짜로 막기	Block for real
+빼기	Remove
+연습하던 규칙 넣기: {0}	Add practised rule: {0}
+연습하는 동안 {0}번 막혔을 규칙입니다.	While practising, this rule would have blocked {0} connections.
+막을 규칙 연습	Practise a block rule
+나가는 연결을 모두 막는 연습	Practise blocking everything outgoing
+실제로는 아무것도 막지 않습니다. FireGuard 가 켜져 있는 동안 5초마다 본 TCP 연결만 세므로, 아주 짧은 연결과 UDP 는 빠질 수 있습니다.	Nothing is really blocked. Only TCP connections seen every 5 seconds while FireGuard runs are counted, so very short ones and UDP may be missing.
+🧪 막혔을 연결	🧪 Would have been blocked
+'{0}' 이(가) 진짜였다면 막혔을 연결입니다. 실제로는 모두 지나갔습니다.	Connections '{0}' would have blocked if it were real. In fact all of them went through.
+업데이트를 저녁에만 받으려고	updates only in the evening
+친구가 서버에 들어올 때	when a friend joins the server
+규칙	Rule
+다음	Next

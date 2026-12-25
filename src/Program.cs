@@ -27,9 +27,10 @@ namespace NetNow
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
             if (AutoStart.Handle(args, out int ac)) return ac;
-            if (args.Length > 0 && args[0] == "--unregister") return AutoStart.RemoveAll() ? 0 : 1;   // 제거 프로그램이 부름 (방화벽 규칙은 남김)
+            if (args.Length > 0 && args[0] == "--unregister") { Leave(); return AutoStart.RemoveAll() ? 0 : 1; }   // 제거 프로그램이 부름 (방화벽 규칙은 남김)
             if (args.Length >= 2 && args[0] == "--shot-setup") { SetupDev.Shots(args); return 0; }
             if (args.Length >= 2 && args[0] == "--selftest-setup") return SetupDev.SelfTest(args);
+            if (args.Length >= 2 && args[0] == "--selftest-care-ui") return CareTests.Ui(args[1]);
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             // 시험용 가짜 방화벽(NETNOW_SIM)이면 권한을 묻지 않음 — 관리자가 아니라 이 PC 의 규칙은 바꿀 수 없음
@@ -38,6 +39,14 @@ namespace NetNow
             SetupWizard.CheckFirstRun(); MainForm.Started = auto;
             Kit.RunGui(() => new MainForm());
             return Kit.ExitCode;
+        }
+
+        /// <summary>제거하기 전에: 잠깐 연 것은 닫고, 켜져 있는 상황 묶음은 평소대로 (되돌릴 앱이 없어지므로)</summary>
+        static void Leave()
+        {
+            var src = NowApps.Src; if (!src.CanEdit) return;
+            foreach (var f in new Action[] { () => Changes.Recover(src), () => { foreach (var t in TempAllow.List(src)) TempAllow.End(t.Id, src, I18n.T("FireGuard 를 지움")); }, () => Situations.End(src, I18n.T("FireGuard 를 지움")), () => Changes.KeepTrial(src) })
+                try { f(); } catch (Exception ex) { Kit.Log("제거 전 정리 실패: " + ex.GetBaseException().Message); }
         }
 
         // ── CLI ──
@@ -55,7 +64,7 @@ namespace NetNow
                     case "autostart": return AutoStart.Cli(a);
                     case "status":
                     {
-                        var ps = Fw.Profiles();
+                        var ps = NowApps.Src.Profiles();
                         if (json) { Cli.Out(MiniJson.Write(ps.Select(p => (object)MiniJson.O("profile", p.Name, "current", p.Current, "enabled", p.Enabled, "inboundBlock", p.InboundBlock, "outboundBlock", p.OutboundBlock)).ToList())); return 0; }
                         foreach (var p in ps)
                             Cli.Out($"{(p.Current ? "▶" : " ")} {p.Name,-4} {(p.Enabled ? I18n.T("켜짐") : I18n.T("꺼짐"))}   {I18n.T("들어오는 연결")}: {(p.InboundBlock ? I18n.T("차단") : I18n.T("허용"))}   {I18n.T("나가는 연결")}: {(p.OutboundBlock ? I18n.T("차단") : I18n.T("허용"))}");
@@ -74,47 +83,46 @@ namespace NetNow
                     case "rules":
                     {
                         string app = Opt("--app"), find = Opt("--search");
-                        var list = Fw.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out)
+                        var list = NowApps.Src.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out)
                             && (!argv.Contains("--enabled") || r.Enabled) && (!argv.Contains("--mine") || r.Mine)
                             && (app == null || r.App.IndexOf(app, StringComparison.OrdinalIgnoreCase) >= 0)
                             && (find == null || r.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0 || r.App.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
-                        if (json) { Cli.Out(MiniJson.Write(list.Select(r => (object)MiniJson.O("name", r.Name, "enabled", r.Enabled, "direction", r.Direction == Dir.In ? "in" : "out", "action", r.Allow ? "allow" : "block", "program", r.App, "service", r.Service, "protocol", r.ProtocolText, "localPorts", r.LocalPorts, "remotePorts", r.RemotePorts, "remoteAddresses", r.RemoteAddresses, "profiles", r.ProfilesText, "group", r.Group)).ToList())); return 0; }
+                        if (json) { Cli.Out(MiniJson.Write(list.Select(r => (object)MiniJson.O("name", r.Name, "enabled", r.Enabled, "direction", r.Direction == Dir.In ? "in" : "out", "action", r.Allow ? "allow" : "block", "program", r.App, "service", r.Service, "protocol", r.ProtocolText, "localPorts", r.LocalPorts, "remotePorts", r.RemotePorts, "reason", Reasons.Of(r), "remoteAddresses", r.RemoteAddresses, "profiles", r.ProfilesText, "group", r.Group)).ToList())); return 0; }
                         foreach (var r in list) Cli.Out($"{(r.Enabled ? "●" : "○")} {(r.Direction == Dir.In ? "IN " : "OUT")} {(r.Allow ? I18n.T("허용") : I18n.T("차단"))}  {r.Name}  [{r.AppText} · {r.ProtocolText} {r.PortsText} · {r.ProfilesText}]");
                         Cli.Out(I18n.F("{0}개", list.Count));
                         return 0;
                     }
                     case "block": case "allow":
                     {
-                        if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
                         if (a.Count == 0) { Cli.Err($"fireguard {cmd} <{I18n.T("프로그램 경로")}|{I18n.T("포트")}> [--in|--out] [--udp]"); return 2; }
                         bool isPort = a[0].All(c => char.IsDigit(c) || c == '-' || c == ',');
                         var dirs = argv.Contains("--out") ? new[] { Dir.Out } : argv.Contains("--in") ? new[] { Dir.In } : isPort ? new[] { Dir.In } : new[] { Dir.In, Dir.Out };
+                        var set = new ChangeSet { Title = "" };
                         foreach (var d in dirs)
                         {
                             var r = new FwRule { Direction = d, Allow = cmd == "allow", Enabled = true };
                             if (isPort) { r.Protocol = argv.Contains("--udp") ? 17 : 6; r.LocalPorts = a[0]; r.Name = Opt("--name") ?? $"FireGuard: {(r.Allow ? "allow" : "block")} {r.ProtocolText} {a[0]}"; }
                             else { r.App = System.IO.Path.GetFullPath(a[0]); r.Name = Opt("--name") ?? $"FireGuard: {(r.Allow ? "allow" : "block")} {System.IO.Path.GetFileName(r.App)} ({(d == Dir.In ? "in" : "out")})"; }
-                            Fw.Add(r);
-                            Cli.Out(I18n.F("규칙을 만들었습니다: {0}", r.Name));
+                            r.Group = Fw.MyGroup; set.Add(r); set.Title = I18n.F(r.Allow ? "{0} 허용" : "{0} 차단", isPort ? r.ProtocolText + " " + a[0] : System.IO.Path.GetFileName(r.App));
                         }
-                        return 0;
+                        int code = CareCli.Commit(set, argv); if (code == 0 && !json && !argv.Contains("--dry-run")) foreach (var i in set.Items) Cli.Out(I18n.F("규칙을 만들었습니다: {0}", i.After.Name));
+                        return code;
                     }
                     case "enable": case "disable": case "delete":
                     {
-                        if (!Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
                         if (a.Count == 0) { Cli.Err($"fireguard {cmd} <{I18n.T("규칙 이름")}>"); return 2; }
-                        var hits = Fw.Rules().Where(r => r.Name == a[0]).ToList();
+                        var hits = NowApps.Src.Rules().Where(r => r.Name == a[0]).ToList();
                         if (hits.Count == 0) { Cli.Err(I18n.T("그 이름의 규칙이 없습니다")); return 1; }
                         if (hits.Count > 1 && !argv.Contains("--all")) { Cli.Err(I18n.F("같은 이름의 규칙이 {0}개 있습니다. 모두 바꾸려면 --all", hits.Count)); return 1; }
-                        foreach (var r in hits) { if (cmd == "delete") Fw.Remove(r); else Fw.SetRuleEnabled(r, cmd == "enable"); }
-                        Cli.Out(I18n.F("{0}개 처리했습니다", hits.Count));
-                        return 0;
+                        var set = new ChangeSet { Title = I18n.F(cmd == "delete" ? "규칙 {0}개 지우기" : cmd == "enable" ? "규칙 {0}개 켜기" : "규칙 {0}개 끄기", hits.Count) }.Do(hits.Select(r => cmd == "delete" ? Change.Remove(r) : Change.Enable(r, cmd == "enable")));
+                        int code = CareCli.Commit(set, argv); if (code == 0 && !json) Cli.Out(I18n.F("{0}개 처리했습니다", argv.Contains("--dry-run") ? 0 : hits.Count));
+                        return code;
                     }
                     case "export":
                     {
                         if (a.Count == 0) { Cli.Err($"fireguard export <{I18n.T("파일")}.json> [--mine] [--in|--out] [--search x]"); return 2; }
                         string find = Opt("--search");
-                        var list = Fw.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out) && (!argv.Contains("--mine") || r.Mine)
+                        var list = NowApps.Src.Rules().Where(r => (!argv.Contains("--in") || r.Direction == Dir.In) && (!argv.Contains("--out") || r.Direction == Dir.Out) && (!argv.Contains("--mine") || r.Mine)
                             && (find == null || r.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0 || r.App.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
                         RuleIo.Save(System.IO.Path.GetFullPath(a[0]), list);
                         Cli.Out(I18n.F("규칙 {0}개를 저장했습니다: {1}", list.Count, System.IO.Path.GetFullPath(a[0])));
@@ -123,13 +131,13 @@ namespace NetNow
                     case "import":
                     {
                         bool dry = argv.Contains("--dry-run");
-                        if (!dry && !Kit.IsAdmin) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
+                        if (!dry && !NowApps.Src.CanEdit) { Cli.Err(I18n.T("관리자 권한이 필요합니다 (관리자 터미널에서 실행)")); return 1; }
                         if (a.Count == 0) { Cli.Err($"fireguard import <{I18n.T("파일")}.json> [--dry-run]"); return 2; }
                         var inc = RuleIo.Load(a[0]);
-                        var res = RuleIo.Import(inc, Fw.Rules(), dry);
-                        Cli.Out((dry ? I18n.T("(시험 — 바꾸지 않음) ") : "") + I18n.F("규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.", res.added, res.skipped));
-                        foreach (var e in res.errors) Cli.Err(e);
-                        return res.errors.Count == 0 ? 0 : 1;
+                        var plan = RuleIo.PlanImport(inc, NowApps.Src.Rules()); int n = plan.set.Items.Count;
+                        int code = CareCli.Commit(plan.set, argv, false); if (code != 0) return code;
+                        Cli.Out((dry ? I18n.T("(시험 — 바꾸지 않음) ") : "") + I18n.F("규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.", n, plan.skipped));
+                        return 0;
                     }
                     case "kill":
                     {
@@ -152,11 +160,14 @@ namespace NetNow
                             Cli.Out(errs.Count == 0 ? I18n.T("실험실을 모두 되돌렸습니다. 네트워크 설정은 Windows 를 다시 시작하면 원래대로 적용됩니다.") : I18n.T("일부 값을 되돌리지 못했습니다. 다시 시도하세요."));
                             return errs.Count == 0 ? 0 : 1;
                         }
-                        foreach (var k in new[] { Labs.ListenAlert, Labs.ConnLog, Labs.TempBlock, Labs.BlockedLog, Labs.Quality }) Cli.Out($"{(Labs.On(k) ? "●" : "○")} lab.{k}");
+                        foreach (var k in new[] { Labs.ListenAlert, Labs.ConnLog, Labs.Rewind, Labs.Practice, Labs.TempBlock, Labs.BlockedLog, Labs.Quality }) Cli.Out($"{(Labs.On(k) ? "●" : "○")} lab.{k}");
                         foreach (var t in Tweaks.All) { int n = Tweaks.AppliedCount(t.Key); Cli.Out($"{(n > 0 ? "●" : "○")} lab.{t.Key}  ⚙ {I18n.T(t.Title)}{(n > 0 ? "  — " + I18n.F("바뀐 값 {0}개", n) : "")}"); }
                         return 0;
                     }
                     case "apps": return NowCli.Run(a);
+                    case "today": case "temp": case "situation": case "history": case "note": case "rewind": case "practice": return CareCli.Run(cmd, a, argv);
+                    case "selftest-measure": return CareTests.Measure(a.Count > 0 ? int.Parse(a[0]) : 60, s => Cli.Out(s));
+                    case "selftest-care": return CareTests.Run(s => Cli.Out(s), a);
                     case "selftest-apps": return NowTests.Run(s => Cli.Out(s));
                     case "selftest-tweaks": return Tweaks.SelfTest(s => Cli.Out(s));
                     case "selftest": return SelfTest(Opt("--out"));
@@ -221,7 +232,7 @@ namespace NetNow
             Cli.Out("  export <" + I18n.T("파일") + ".json> [--mine] [--in|--out] [--search x]   " + I18n.T("규칙을 파일로 내보내기"));
             Cli.Out("  import <" + I18n.T("파일") + ".json> [--dry-run]   " + I18n.T("파일의 규칙 가져오기, 같은 규칙은 건너뜀 (관리자)"));
             Cli.Out("  kill <PID>                            " + I18n.T("프로그램 끝내기 (Windows 핵심 프로그램은 거부)"));
-            NowCli.Help();
+            NowCli.Help(); CareCli.Help();
             Cli.Out("  " + AutoStart.CliHelp); Cli.Out("                                        " + I18n.T("Windows 와 함께 켜기 (관리자 방식은 확인 창이 한 번 뜸)"));
             Cli.Out("  labs [revert]                         " + I18n.T("실험 기능 상태 · 실험실이 바꾼 Windows 설정을 모두 원래대로 (관리자)"));
             Cli.Out("  --json   " + I18n.T("status · ports · rules · apps 를 JSON 으로"));

@@ -59,9 +59,9 @@ namespace NetNow
 
     public static class Labs
     {
-        public const string ListenAlert = "listenAlert", ConnLog = "connLog", TempBlock = "tempBlock", BlockedLog = "blockedLog", Quality = "quality";
+        public const string ListenAlert = "listenAlert", ConnLog = "connLog", TempBlock = "tempBlock", BlockedLog = "blockedLog", Quality = "quality", Rewind = "rewind", Practice = "practice";
         /// <summary>모든 실험 기능 키 ('모두 되돌리기'에서 끔)</summary>
-        public static string[] AllKeys => new[] { ListenAlert, ConnLog, TempBlock, BlockedLog, Quality }.Concat(Tweaks.All.Select(t => t.Key)).ToArray();
+        public static string[] AllKeys => new[] { ListenAlert, ConnLog, Rewind, Practice, TempBlock, BlockedLog, Quality }.Concat(Tweaks.All.Select(t => t.Key)).ToArray();
         public static bool On(string name) => Kit.GetBool("lab." + name, false);
         public static void Set(string name, bool on) => Kit.Set("lab." + name, on);
     }
@@ -142,28 +142,25 @@ namespace NetNow
         public static List<FwRule> Active(List<FwRule> rules) => rules.Where(r => Until(r) != null).ToList();
 
         /// <summary>이 프로그램의 들어오고 나가는 연결을 minutes 분 동안 막는 규칙 두 개</summary>
-        public static void Add(string app, int minutes)
+        public static ChangeSet Plan(string app, int minutes)
         {
-            var until = DateTime.Now.AddMinutes(minutes);
+            var until = Clock.Now.AddMinutes(minutes); var set = new ChangeSet { Title = I18n.F("잠시 차단: {0} ({1} 까지)", Path.GetFileName(app), until.ToString("HH:mm")) };
             foreach (var d in new[] { Dir.In, Dir.Out })
-                Fw.Add(new FwRule
+                set.Add(new FwRule
                 {
                     Name = $"FireGuard: temp block {Path.GetFileName(app)} ({(d == Dir.In ? "in" : "out")}) until {until:HH:mm}",
                     Description = Tag + until.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture) + " — " + I18n.F("FireGuard 실험실 '일시 차단': {0} 에 풀립니다", until.ToString("g")),
-                    App = app, Direction = d, Allow = false,
+                    App = app, Direction = d, Allow = false, Group = Fw.MyGroup,
                 });
+            return set;
         }
 
         /// <summary>시각이 지난 일시 차단 규칙을 지움. 지운 수</summary>
-        public static int CleanExpired(List<FwRule> rules)
+        public static int CleanExpired(INowSource src)
         {
-            int n = 0;
-            foreach (var r in Active(rules).Where(r => Until(r) <= DateTime.Now))
-            {
-                try { Fw.Remove(r); n++; } catch (Exception ex) { Kit.Log("일시 차단 풀기 실패: " + r.Name + " — " + ex.Message); }
-            }
-            if (n > 0) Kit.Log($"일시 차단 {n}개 풀림 (시각 지남)");
-            return n;
+            var old = Active(src.Rules()).Where(r => Until(r) <= Clock.Now).ToList(); if (old.Count == 0) return 0;
+            Changes.Commit(new ChangeSet { By = "auto", Title = I18n.T("일시 차단 풀림 (시각 지남)") }.Do(old.Select(Change.Remove)), src);
+            return old.Count;
         }
     }
 

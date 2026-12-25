@@ -15,6 +15,12 @@ Windows 방화벽이 켜져 있는지, **어떤 프로그램이 어떤 포트를
 - 바로 만들기: '이 프로그램 차단'(나가는 · 들어오는), '이 포트 허용', '상대 주소 차단'
 - 프로그램 끝내기 (Windows 핵심 프로그램은 거부), 상대 주소 이름(역방향 DNS), 자동 새로 고침 · 새 연결 강조, 목록 CSV 저장
 - 규칙 내보내기 · 가져오기 (JSON, 같은 규칙은 건너뜀)
+- 오늘 누가 나갔나: 오늘 밖으로 연결한 프로그램 · 시각 · 횟수 · 상대 주소, 처음 보는 프로그램 ★ (이 PC 에만, FireGuard 가 켜져 있던 동안만, 날이 바뀌면 지움)
+- 잠깐만 허용: 10분 ~ 8시간만 열고 저절로 닫음 (FireGuard 가 꺼져 있어도 Windows 작업이 닫고, 다시 시작하면 그때 닫힘)
+- 상황 묶음: '밖' · '게임' · 직접 만든 묶음으로 고른 허용 규칙을 끄고 프로그램을 막았다가 평소대로 (더 닫기만 하므로 꺼지거나 다시 시작해도 닫힌 채로 남음)
+- 바꾼 기록: 모든 바꾸기를 먼저 보여 주고 이유와 함께 남겨 되돌리기. 원격 접속 · DNS · DHCP 가 끊길 만하면 경고하고 30초 안에 확인하지 않으면 되돌림
+- 규칙마다 이유 적기 (규칙 자체는 바꾸지 않음)
+- 🧪 연결 되감기 (언제 어디에 연결돼 있었나, 날수 · 크기 제한) · 🧪 연습 모드 (막았다면 무엇이 막혔을지만 적음)
 - 🧪 실험실 (기본 꺼짐): 새로 열린 포트 알림 · 연결 기록 · 일시 차단 · 차단된 연결 보기(보안 로그 5157) · 연결 품질 측정
 - 🧪 ⚙ 시스템 튜닝 (Windows 설정을 바꿈, 켤 때 경고 · 원래 값 백업): 게임 · 원격 지연 줄이기(Nagle 끄기) · 멀티미디어 재생 중 네트워크 제한 풀기 · 네트워크 어댑터 절전 끄기 — '실험실 › 모두 되돌리기' 또는 `fireguard labs revert` 로 정확히 원래대로
 - 처음 설정 마법사: 처음 켤 때 모양 · 시작 · 포트 보기 · 네트워크 점검 · 실험실 · 끝 6단계 (모두 건너뛰기 가능, 키보드로 조작), 설정 › '처음 설정 다시'로 언제든
@@ -31,6 +37,12 @@ fireguard disable "FireGuard: allow TCP 25565"     # 관리자
 fireguard export rules.json --mine              # 규칙 내보내기
 fireguard import rules.json --dry-run           # 가져오기 시험 (관리자 없이도)
 fireguard kill 1234                             # 프로그램 끝내기
+fireguard today                                 # 오늘 밖으로 나간 프로그램
+fireguard temp allow "D:\Games\server.exe" --port 25565 --for 30m   # 관리자: 30분만 허용
+fireguard situation on out --for 2h | off       # 관리자: 상황 묶음
+fireguard history [undo <id>]                   # 바꾼 기록 · 되돌리기
+fireguard note "규칙 이름" "이유"                 # 규칙에 이유 적기
+fireguard rewind --at 14:30 --around 10 | practice   # 실험실: 되감기 · 연습 결과
 fireguard apps [--json]                         # Now 앱마다 연 포트와 닿는 범위
 fireguard apps allow <앱> --port 8080           # 관리자: 개인 프로필의 같은 네트워크만 허용 (--dry-run 으로 미리 보기)
 fireguard apps block|reset <앱>                 # 관리자: 막기 · 바꾼 규칙 되돌리기
@@ -52,9 +64,9 @@ fireguard apps check|setport|stop|leftovers     # 접속 확인 · 포트 바꾸
 ## 빌드
 `dotnet build FireGuard.csproj -c Release` (.NET Framework 4.8). 방화벽은 Windows 의 HNetCfg.FwPolicy2, 포트는 IP 도우미(GetExtendedTcpTable · UdpTable).
 
-시험: `FireGuard.exe selftest-apps`(메모리 안의 가짜 방화벽), `python tests/apps.py <빌드 폴더>`(127.0.0.1 만 받는 가짜 앱과 가짜 방화벽). 둘 다 이 PC 의 규칙을 바꾸지 않습니다.
+시험: `FireGuard.exe selftest-apps` · `selftest-care`(메모리 안의 가짜 방화벽), `python tests/care.py <빌드 폴더>`(가짜 방화벽으로 끝까지), `python tests/apps.py <빌드 폴더>`(127.0.0.1 만 받는 가짜 앱과 가짜 방화벽). 모두 이 PC 의 규칙을 바꾸지 않습니다.
 
 ## English
-FireGuard shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, lists the ports of the Now apps on your PC with who can reach them and why, allows or blocks them safely, finds port conflicts and leftover rules (`fireguard apps`), has a first-run setup wizard (appearance, startup, port view, network check, Labs; skippable, keyboard friendly, reopen from Settings), and has an opt-in Labs page (new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. Themes: Auto, Simple light/dark, Light Plus / Dark Plus with palettes you can make and share, and Claude Edition light/dark with its own layout.
+FireGuard shows whether Windows Firewall is on for each profile, which program (and which service inside svchost) uses which port, and which firewall rules apply to it — and lets you create, edit, toggle and delete rules, including "block this program", "allow this port" and "block remote address" in one click. It can end programs, look up remote host names, auto-refresh, export/import rules as JSON, lists the ports of the Now apps on your PC with who can reach them and why, allows or blocks them safely, finds port conflicts and leftover rules (`fireguard apps`), shows who went out today and marks new programs, opens a port briefly and closes it again even when FireGuard is not running, closes more at once while you are away or playing, keeps a history of its own changes with reasons and undo, warns before cutting off remote access, DNS or DHCP (and undoes the change unless you confirm), has a first-run setup wizard (appearance, startup, port view, network check, Labs; skippable, keyboard friendly, reopen from Settings), and has an opt-in Labs page (connection rewind, practice mode, new open port alerts, connection log, temporary block, blocked connections, connection quality test, and system tweaks — Nagle off, no multimedia network throttling, no adapter power saving — with a warning, exact backup and 'Revert all'). CLI with `--json`. Themes: Auto, Simple light/dark, Light Plus / Dark Plus with palettes you can make and share, and Claude Edition light/dark with its own layout.
 
 MIT License.

@@ -23,6 +23,7 @@ namespace NetNow
         public MainForm() : base(1180, 760)
         {
             AddPage("home", "상태", "\uE9D9", BuildHome);
+            AddFillPage("today", "오늘 누가 나갔나", "\uE774", BuildToday);
             AddFillPage("ports", "포트 · 프로그램", "\uE968", BuildPorts);
             AddFillPage("apps", "Now 앱", "\uECAA", BuildApps);
             AddFillPage("rules", "방화벽 규칙", "\uEA18", BuildRules);
@@ -31,21 +32,22 @@ namespace NetNow
             if (!_demo && !DevShot.On)
             {
                 StartWatch();
+                Shown += (s, e) => { StartRadar(); CareTick(); };
                 // 🧪 일시 차단: 꺼져 있던 동안 시간이 지난 규칙을 연 직후 정리
-                if (Labs.On(Labs.TempBlock) && Kit.IsAdmin) Shown += async (s, e) => { _lastClean = DateTime.Now; int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Fw.Rules()); } catch { return 0; } }); if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false)); };
+                if (Labs.On(Labs.TempBlock) && CanEdit) Shown += async (s, e) => { _lastClean = DateTime.Now; int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Src); } catch { return 0; } }); if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false)); };
             }
             ExtraSettings = SetupSettings;
             if (!_demo && !DevShot.On) { SetupAuto(); }
             // 첫 실행 설정 마법사 (처음 켤 때 한 번 · 테마 · 언어를 바꿔 창을 다시 만든 뒤 이어서)
             if (!_demo && !DevShot.On && SetupWizard.Pending && Started == null) Shown += (s, e) => BeginInvoke(new Action(() => RunSetup(Math.Max(0, SetupWizard.ResumeStep))));
-            if (!Kit.IsAdmin && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 FireGuard 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
+            if (!CanEdit && !DevShot.On) Shown += (s, e) => Banner("관리자 권한이 없어 보기만 할 수 있습니다. 규칙을 바꾸려면 FireGuard 를 다시 실행해 권한을 허용하세요.", ("닫기", () => Banner(null), false));
         }
 
         // ── 데이터 (시연 화면은 예시 값 — 실제 PC 의 주소 · 이름이 찍히지 않게) ──
-        internal static List<FwProfile> Profiles() => _demo ? _dProfiles : Fw.Profiles();
-        internal static List<FwRule> Rules() => _demo ? _dRules : Fw.Rules();
-        internal static List<PortEntry> PortList() => _demo ? _dPorts : Ports.All();
-        internal static bool CanEdit => _demo || Kit.IsAdmin;
+        internal static List<FwProfile> Profiles() => _demo ? _dProfiles : Src.Profiles();
+        internal static List<FwRule> Rules() => _demo ? _dRules : Src.Rules();
+        internal static List<PortEntry> PortList() => _demo ? _dPorts : Src.Simulated ? Src.Ports() : Ports.All();
+        internal static bool CanEdit => _demo || Src.CanEdit;
         internal static bool IsDemo => _demo;
 
         // ── 처음 설정 · 처음 열 화면 ──
@@ -73,8 +75,8 @@ namespace NetNow
         {
             f.Controls.Add(AutoStart.Card(this));
             var c = new TCard("시작 · 처음 설정");
-            string[] keys = { "home", "ports", "apps", "rules" };
-            var sp = new TSegment(I18n.T("상태"), I18n.T("포트 · 프로그램"), I18n.T("Now 앱"), I18n.T("방화벽 규칙")) { SelectedIndex = Math.Max(0, Array.IndexOf(keys, Kit.Get(StartPageKey, "home"))) };
+            string[] keys = { "home", "today", "ports", "apps", "rules" };
+            var sp = new TSegment(I18n.T("상태"), I18n.T("오늘"), I18n.T("포트 · 프로그램"), I18n.T("Now 앱"), I18n.T("방화벽 규칙")) { SelectedIndex = Math.Max(0, Array.IndexOf(keys, Kit.Get(StartPageKey, "home"))) };
             sp.SelectedIndexChanged += (s, e) => Kit.Set(StartPageKey, keys[sp.SelectedIndex]);
             Row(c, "처음 열 화면", sp);
             var again = Btn("처음 설정 다시");
@@ -103,6 +105,7 @@ namespace NetNow
                 R("원격 데스크톱 - 사용자 모드(TCP-In)", Dir.In, true, @"%SystemRoot%\system32\svchost.exe", 6, "3389", 0x7FFFFFFF, false, "@FirewallAPI.dll,-28752"),
                 R("FireGuard: allow TCP 25565", Dir.In, true, "", 6, "25565", 2, true, "FireGuard"),
             };
+            _dRules[2].Why = I18n.T("업데이트를 저녁에만 받으려고"); _dRules[5].Why = I18n.T("친구가 서버에 들어올 때");
             PortEntry P(string proto, string ip, int port, string state, int pid, string name, string path, string svc = "", string rip = null, int rport = 0) =>
                 new PortEntry { Proto = proto, LocalIp = IPAddress.Parse(ip), LocalPort = port, State = state, Pid = pid, Process = name, Path = path, Services = svc, RemoteIp = rip == null ? null : IPAddress.Parse(rip), RemotePort = rport };
             _dPorts = new List<PortEntry>
@@ -155,31 +158,26 @@ namespace NetNow
             {
                 var warn = new TCard("⚠ 방화벽이 꺼진 프로필이 있습니다", I18n.F("{0} 프로필은 들어오는 연결을 막지 않습니다{1}.", string.Join(" · ", off.Select(p => p.Name)), off.Any(p => p.Current) ? I18n.T(" — 지금 쓰는 네트워크입니다") : ""));
                 var all = Btn("모두 켜기", BtnKind.Primary);
-                all.Click += (s, e) => { if (Try(() => { foreach (var p in off) Fw.SetEnabled(p.Type, true); }, "방화벽 켜기")) RefreshPage(); };
+                all.Click += (s, e) => { if (Change(new ChangeSet { Title = I18n.T("방화벽 켜기") }.Do(off.Select(p => NetNow.Change.Prof(p, true))), "", null, "켜기")) RefreshPage(); };
                 Full(warn, L.Row(all, L.Text("다른 보안 프로그램(백신 · VPN)이 방화벽을 대신 맡고 있다면 그대로 두어도 됩니다.", true)));
                 f.Controls.Add(warn);
             }
+
+            BuildCare(f, ps);
 
             foreach (var p in ps)
             {
                 var c = new TCard(p.Name + (p.Current ? I18n.T("  · 지금 사용 중") : ""), p.Type == 1 ? I18n.T("회사 · 학교 도메인에 가입한 PC 의 네트워크") : p.Type == 2 ? I18n.T("집 · 믿을 수 있는 네트워크") : I18n.T("카페 · 공공 Wi-Fi 같은 믿을 수 없는 네트워크"));
                 var on = new TCheck("방화벽 켜기") { Checked = p.Enabled };
                 var pp = p;
-                on.CheckedChanged += (s, e) =>
-                {
-                    if (!on.Checked && !Dialogs.Confirm(this, I18n.F("{0} 프로필의 방화벽을 끕니다. 이 네트워크의 다른 기기가 PC 의 열린 포트에 바로 접속할 수 있게 됩니다.", pp.Name), "끄기", "취소", true)) { on.Checked = true; return; }
-                    if (!Try(() => Fw.SetEnabled(pp.Type, on.Checked), "방화벽 설정")) on.Checked = !on.Checked;
-                };
+                on.CheckedChanged += (s, e) => { if (on.Checked != pp.Enabled) { Change(new ChangeSet { Title = on.Checked ? I18n.T("방화벽 켜기") : I18n.T("방화벽 끄기") }.Do(new[] { NetNow.Change.Prof(pp, on.Checked) }), "", null, on.Checked ? "켜기" : "끄기", !on.Checked); RefreshSoon(); } };
                 Row(c, "방화벽", on);
                 var inb = new TSegment(I18n.T("차단 (권장)"), I18n.T("허용")) { SelectedIndex = p.InboundBlock ? 0 : 1 };
-                inb.SelectedIndexChanged += (s, e) => { if (!Try(() => Fw.SetDefault(pp.Type, Dir.In, inb.SelectedIndex == 0), "기본 동작 바꾸기")) RefreshPage(); };
+                void Def(Dir d, bool block) { Change(new ChangeSet { Title = I18n.F("기본 동작 바꾸기: {0}", pp.Name) }.Do(new[] { NetNow.Change.Default(pp, d, block) }), "", null, block ? "차단" : "허용", true); RefreshSoon(); }
+                inb.SelectedIndexChanged += (s, e) => { if (inb.SelectedIndex == 0 != pp.InboundBlock) Def(Dir.In, inb.SelectedIndex == 0); };
                 Row(c, "들어오는 연결 (규칙 없음)", inb);
                 var outb = new TSegment(I18n.T("허용 (기본)"), I18n.T("차단")) { SelectedIndex = p.OutboundBlock ? 1 : 0 };
-                outb.SelectedIndexChanged += (s, e) =>
-                {
-                    if (outb.SelectedIndex == 1 && !Dialogs.Confirm(this, "나가는 연결을 기본으로 막으면, 허용 규칙이 없는 모든 프로그램이 인터넷에 접속하지 못합니다. 브라우저 · 게임 · 업데이트도 막힐 수 있습니다.", "차단", "취소", true)) { outb.SelectedIndex = 0; return; }
-                    if (!Try(() => Fw.SetDefault(pp.Type, Dir.Out, outb.SelectedIndex == 1), "기본 동작 바꾸기")) RefreshPage();
-                };
+                outb.SelectedIndexChanged += (s, e) => { if (outb.SelectedIndex == 1 != pp.OutboundBlock) Def(Dir.Out, outb.SelectedIndex == 1); };
                 Row(c, "나가는 연결 (규칙 없음)", outb);
                 if (p.BlockAllInbound) Full(c, Sub("'허용된 앱 목록에 있는 연결을 포함하여 들어오는 연결 모두 차단'이 켜져 있습니다."));
                 f.Controls.Add(c);
@@ -229,7 +227,7 @@ namespace NetNow
             var refresh = Btn("새로 고침", BtnKind.Primary);
             var block = Btn("이 프로그램 차단");
             var temp = Btn("🧪 잠시 차단");
-            var allow = Btn("이 포트 허용");
+            var allow = Btn("이 포트 허용"); var brief = Btn("잠깐만 허용");
             var blockIp = Btn("상대 주소 차단");
             var kill = Btn("프로그램 끝내기");
             var rules = Btn("규칙 보기");
@@ -237,7 +235,7 @@ namespace NetNow
             var csv = Btn("목록 저장");
             tools.Controls.AddRange(new Control[] { mode, find, auto, names, refresh, block });
             if (Labs.On(Labs.TempBlock)) tools.Controls.Add(temp);
-            tools.Controls.AddRange(new Control[] { allow, blockIp, kill, rules, reveal, csv });
+            tools.Controls.AddRange(new Control[] { allow, brief, blockIp, kill, rules, reveal, csv });
             List<PortEntry> data = null; List<FwRule> fw = null; HashSet<PortEntry> prev = null;
             DateTime rulesAt = DateTime.MinValue; bool loading = false;
             void Fill()
@@ -291,25 +289,22 @@ namespace NetNow
             {
                 if (x == null) { Dialogs.Info(this, "목록에서 프로그램을 고르세요."); return; }
                 if (string.IsNullOrEmpty(x.Path) || x.Pid <= 4) { Dialogs.Info(this, "이 프로그램은 경로를 알 수 없어 프로그램 규칙을 만들 수 없습니다. '이 포트 허용' 처럼 포트 규칙을 쓰세요."); return; }
-                int which = Dialogs.Choose(this, I18n.F("{0} 의 인터넷 · 네트워크 연결을 막습니다.\n{1}", x.Process, x.Path), "나가고 들어오는 연결 모두 막기", "나가는 연결만 막기", "취소");
-                if (which < 0 || which == 2) return;
-                var dirs = which == 0 ? new[] { Dir.In, Dir.Out } : new[] { Dir.Out };
-                if (Try(() => { foreach (var d in dirs) Fw.Add(new FwRule { Name = $"FireGuard: block {Path.GetFileName(x.Path)} ({(d == Dir.In ? "in" : "out")})", App = x.Path, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
+                if (BlockProgram(x.Process, x.Path)) Load();
             }
             void AllowPort(PortEntry x)
             {
                 if (x == null || !x.Listening) { Dialogs.Info(this, "목록에서 '받는 중'인 포트를 고르세요."); return; }
                 bool udp = x.Proto.StartsWith("UDP");
-                if (!Dialogs.Confirm(this, I18n.F("들어오는 {0} {1} 포트를 허용하는 규칙을 만듭니다 ({2}). 같은 네트워크의 다른 기기가 이 포트로 접속할 수 있게 됩니다.", udp ? "UDP" : "TCP", x.LocalPort, x.Process), "허용 규칙 만들기")) return;
-                if (Try(() => Fw.Add(new FwRule { Name = $"FireGuard: allow {(udp ? "UDP" : "TCP")} {x.LocalPort} ({x.Process})", Protocol = udp ? 17 : 6, LocalPorts = x.LocalPort.ToString(), App = x.Path, Direction = Dir.In, Allow = true }), "허용 규칙 만들기")) Load();
+                var r = new FwRule { Name = $"FireGuard: allow {(udp ? "UDP" : "TCP")} {x.LocalPort} ({x.Process})", Protocol = udp ? 17 : 6, LocalPorts = x.LocalPort.ToString(), App = x.Path, Direction = Dir.In, Allow = true, Group = Fw.MyGroup };
+                if (Change(new ChangeSet { Title = I18n.F("{0} {1} 포트 허용", udp ? "UDP" : "TCP", x.LocalPort) }.Add(r), I18n.F("들어오는 {0} {1} 포트를 허용하는 규칙을 만듭니다 ({2}). 같은 네트워크의 다른 기기가 이 포트로 접속할 수 있게 됩니다.", udp ? "UDP" : "TCP", x.LocalPort, x.Process), null, "허용 규칙 만들기")) Load();
             }
             void BlockRemote(PortEntry x)
             {
                 if (x == null || x.Remote == "" || Rdns.Skip(x.RemoteIp)) { Dialogs.Info(this, "목록에서 상대 주소가 있는 연결을 고르세요 (보기를 '연결까지 모두'로 바꾸면 보입니다)."); return; }
                 var ipa = x.RemoteIp.IsIPv4MappedToIPv6 ? x.RemoteIp.MapToIPv4() : x.RemoteIp;
                 string ip = ipa.ToString(), nm = _demo ? "" : Rdns.Name(x.RemoteIp);
-                if (!Dialogs.Confirm(this, I18n.F("{0}{1} 와(과)의 들어오고 나가는 연결을 모두 막는 규칙을 만듭니다. 같은 주소를 쓰는 다른 프로그램 · 웹사이트도 함께 막힐 수 있습니다.", ip, nm == "" ? "" : " (" + nm + ")"), "차단 규칙 만들기", "취소", true)) return;
-                if (Try(() => { foreach (var d in new[] { Dir.In, Dir.Out }) Fw.Add(new FwRule { Name = $"FireGuard: block {ip} ({(d == Dir.In ? "in" : "out")})", Description = nm, RemoteAddresses = ip, Direction = d, Allow = false }); }, "차단 규칙 만들기")) Load();
+                var set = new ChangeSet { Title = I18n.F("{0} 차단", ip) }; foreach (var d in new[] { Dir.In, Dir.Out }) set.Add(new FwRule { Name = $"FireGuard: block {ip} ({(d == Dir.In ? "in" : "out")})", Description = nm, RemoteAddresses = ip, Direction = d, Allow = false, Group = Fw.MyGroup });
+                if (Change(set, I18n.F("{0}{1} 와(과)의 들어오고 나가는 연결을 모두 막는 규칙을 만듭니다. 같은 주소를 쓰는 다른 프로그램 · 웹사이트도 함께 막힐 수 있습니다.", ip, nm == "" ? "" : " (" + nm + ")"), null, "차단 규칙 만들기", true)) Load();
             }
             void KillApp(PortEntry x)
             {
@@ -330,7 +325,7 @@ namespace NetNow
                 var mins = new[] { 15, 60, 180, 480 };
                 int i = Dialogs.Pick(this, I18n.F("{0} 의 들어오고 나가는 연결을 잠시 막습니다. 시간이 지나면 FireGuard 가 차단 규칙을 지웁니다 (FireGuard 가 꺼져 있었다면 다음에 열 때).", x.Process), new[] { I18n.T("15분"), I18n.T("1시간"), I18n.T("3시간"), I18n.T("8시간") }, 1, I18n.T("🧪 잠시 차단"));
                 if (i < 0) return;
-                if (Try(() => TempBlock.Add(x.Path, mins[i]), "일시 차단")) Load();
+                if (Change(TempBlock.Plan(x.Path, mins[i]), "", null, "막기", true)) Load();
             }
             void SaveCsv()
             {
@@ -356,7 +351,7 @@ namespace NetNow
             rules.Click += (s, e) => ShowRules(Sel());
             block.Click += (s, e) => BlockApp(Sel());
             temp.Click += (s, e) => TempBlockApp(Sel());
-            allow.Click += (s, e) => AllowPort(Sel());
+            allow.Click += (s, e) => AllowPort(Sel()); brief.Click += (s, e) => { if (TempAllowDialog(Sel())) Load(); };
             blockIp.Click += (s, e) => BlockRemote(Sel());
             kill.Click += (s, e) => KillApp(Sel());
             csv.Click += (s, e) => SaveCsv();
@@ -371,7 +366,7 @@ namespace NetNow
                 m.Items.Add(new ToolStripSeparator());
                 It("이 프로그램 차단", BlockApp, !string.IsNullOrEmpty(x.Path));
                 if (Labs.On(Labs.TempBlock)) It("🧪 잠시 차단", TempBlockApp, !string.IsNullOrEmpty(x.Path));
-                It("이 포트 허용", AllowPort, x.Listening);
+                It("이 포트 허용", AllowPort, x.Listening); It("잠깐만 허용", p => { if (TempAllowDialog(p)) Load(); }, !string.IsNullOrEmpty(x.Path));
                 It("상대 주소 차단", BlockRemote, x.Remote != "" && !Rdns.Skip(x.RemoteIp));
                 m.Items.Add(new ToolStripSeparator());
                 It("프로그램 끝내기", KillApp, Ports.WhyNotKill(x.Pid, x.Process) == null);
@@ -401,7 +396,7 @@ namespace NetNow
         Control BuildRules()
         {
             var list = new TList();
-            list.Col("사용", 56).Col("이름", 320).Col("방향", 90).Col("동작", 70).Col("프로그램", 200).Col("프로토콜", 80).Col("포트", 120).Col("프로필", 130).Col("그룹", 160);
+            list.Col("사용", 56).Col("이름", 270).Col("이유", 170).Col("방향", 90).Col("동작", 70).Col("프로그램", 200).Col("프로토콜", 80).Col("포트", 120).Col("프로필", 130).Col("그룹", 130);
             var page = ListPage("방화벽 규칙", "Windows 방화벽의 규칙. 같은 연결에 허용과 차단 규칙이 모두 맞으면 차단이 이깁니다.", list, out var tools, out var status);
             var dir = new TCombo(150, I18n.T("모든 방향"), I18n.T("들어오는"), I18n.T("나가는"));
             var kind = new TCombo(170, I18n.T("모든 규칙"), I18n.T("켜진 규칙만"), I18n.T("차단 규칙만"), I18n.T("FireGuard 가 만든 것"));
@@ -411,9 +406,10 @@ namespace NetNow
             var edit = Btn("고치기");
             var toggle = Btn("켜기 · 끄기");
             var del = Btn("지우기");
+            var why = Btn("이유 적기");
             var exp = Btn("내보내기");
-            var imp = Btn("가져오기");
-            tools.Controls.AddRange(new Control[] { dir, kind, find, add, edit, toggle, del, exp, imp });
+            var imp = Btn("가져오기"); var log = Btn("바꾼 기록");
+            tools.Controls.AddRange(new Control[] { dir, kind, find, add, edit, toggle, del, why, exp, imp, log });
             List<FwRule> data = null;
             void Fill()
             {
@@ -423,10 +419,10 @@ namespace NetNow
                 {
                     if (dir.SelectedIndex == 1 && r.Direction != Dir.In || dir.SelectedIndex == 2 && r.Direction != Dir.Out) continue;
                     if (kind.SelectedIndex == 1 && !r.Enabled || kind.SelectedIndex == 2 && r.Allow || kind.SelectedIndex == 3 && !r.Mine) continue;
-                    if (q.Length > 0 && r.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && r.App.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && r.Service.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && r.LocalPorts != q) continue;
-                    string grp = r.Group.StartsWith("@") ? I18n.T("(Windows)") : r.Group;
-                    var row = new TRow(r, r.Enabled ? "●" : "○", r.Name, r.Direction == Dir.In ? I18n.T("들어오는") : I18n.T("나가는"), r.Allow ? I18n.T("허용") : I18n.T("차단"), r.AppText, r.ProtocolText, r.PortsText, r.ProfilesText, grp)
-                        .K(r.Enabled ? 0 : 1, r.Name, (int)r.Direction, r.Allow ? 0 : 1, r.AppText, r.ProtocolText, r.PortsText, r.ProfilesText, grp);
+                    if (q.Length > 0 && r.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && r.App.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && r.Service.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && r.LocalPorts != q && Reasons.Of(r).IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    string note = Reasons.Of(r), grp = r.Group.StartsWith("@") ? I18n.T("(Windows)") : r.Group;
+                    var row = new TRow(r, r.Enabled ? "●" : "○", r.Name, note, r.Direction == Dir.In ? I18n.T("들어오는") : I18n.T("나가는"), r.Allow ? I18n.T("허용") : I18n.T("차단"), r.AppText, r.ProtocolText, r.PortsText, r.ProfilesText, grp)
+                        .K(r.Enabled ? 0 : 1, r.Name, note, (int)r.Direction, r.Allow ? 0 : 1, r.AppText, r.ProtocolText, r.PortsText, r.ProfilesText, grp);
                     if (!r.Enabled) row.Fore = T.Cur.SubText; else if (!r.Allow) row.Fore = T.Cur.Warn;
                     rows.Add(row);
                 }
@@ -442,18 +438,24 @@ namespace NetNow
             }
             FwRule Sel() => list.SelectedRows.FirstOrDefault()?.Tag as FwRule;
             dir.SelectedIndexChanged += (s, e) => Fill(); kind.SelectedIndexChanged += (s, e) => Fill(); find.Box.TextChanged += (s, e) => Fill();
-            add.Click += (s, e) => { var r = EditRule(null); if (r != null && Try(() => Fw.Add(r), "규칙 만들기")) Load(); };
-            edit.Click += (s, e) => { var o = Sel(); if (o == null) return; var r = EditRule(o); if (r != null && Try(() => Fw.Update(o, r), "규칙 고치기")) Load(); };
-            toggle.Click += (s, e) => { var sel = list.SelectedRows.Select(x => (FwRule)x.Tag).ToList(); if (sel.Count == 0) return; bool on = !sel[0].Enabled; if (Try(() => { foreach (var r in sel) Fw.SetRuleEnabled(r, on); }, "규칙 켜기 · 끄기")) Load(); };
+            why.Click += (s, e) => { if (WriteReason(Sel())) Fill(); }; log.Click += (s, e) => { HistoryDialog(); Load(); };
+            add.Click += (s, e) => { var r = EditRule(null); if (r != null && Change(new ChangeSet { Title = I18n.F("새 규칙: {0}", r.Name), Why = r.Why }.Add(r), "", null, "규칙 만들기", quiet: true)) Load(); };
+            void Edit(FwRule o)
+            {
+                if (o == null) return; var r = EditRule(o); if (r == null) return; bool same = RuleId.Key(o) == RuleId.Key(r) && o.Enabled == r.Enabled && o.Description == r.Description;
+                if (same) { if (!_demo) Reasons.Set(o, r.Why, Src); Fill(); return; }
+                if (!_demo && r.Why == "" && Reasons.Of(o) != "") Reasons.Set(o, "", Src);
+                if (Change(new ChangeSet { Title = I18n.F("규칙 고치기: {0}", o.Name), Why = r.Why }.Do(new[] { NetNow.Change.Update(o, r) }), "", null, "고치기", quiet: true)) Load();
+            }
+            edit.Click += (s, e) => Edit(Sel());
+            toggle.Click += (s, e) => { var sel = list.SelectedRows.Select(x => (FwRule)x.Tag).ToList(); if (sel.Count == 0) return; bool on = !sel[0].Enabled; if (Change(new ChangeSet { Title = I18n.F(on ? "규칙 {0}개 켜기" : "규칙 {0}개 끄기", sel.Count) }.Do(sel.Select(r => NetNow.Change.Enable(r, on))), "", null, on ? "켜기" : "끄기")) Load(); };
             del.Click += (s, e) =>
             {
                 var sel = list.SelectedRows.Select(x => (FwRule)x.Tag).ToList(); if (sel.Count == 0) return;
                 bool windows = sel.Any(r => r.Group.StartsWith("@"));
-                if (!Dialogs.Confirm(this, I18n.F("규칙 {0}개를 지웁니다: {1}{2}", sel.Count, string.Join(", ", sel.Take(3).Select(r => r.Name)) + (sel.Count > 3 ? " …" : ""),
-                    windows ? I18n.T("\n\nWindows 기본 규칙이 들어 있습니다. 지우는 대신 '켜기 · 끄기'로 끄는 것을 권장합니다 (Windows 기본 규칙은 되살리기 어렵습니다).") : ""), "지우기", "취소", true)) return;
-                if (Try(() => { foreach (var r in sel) Fw.Remove(r); }, "규칙 지우기")) Load();
+                if (Change(new ChangeSet { Title = I18n.F("규칙 {0}개 지우기", sel.Count) }.Do(sel.Select(NetNow.Change.Remove)), windows ? "Windows 기본 규칙이 들어 있습니다. 지우는 대신 '켜기 · 끄기'로 끄는 것을 권장합니다." : "", null, "지우기", true)) Load();
             };
-            list.RowActivated += row => { if (!(row.Tag is FwRule o)) return; var r = EditRule(o); if (r != null && Try(() => Fw.Update(o, r), "규칙 고치기")) Load(); };
+            list.RowActivated += row => Edit(row.Tag as FwRule);
             exp.Click += (s, e) =>
             {
                 var vis = list.Rows.Select(x => (FwRule)x.Tag).ToList();
@@ -482,13 +484,8 @@ namespace NetNow
                 try { inc = RuleIo.Load(file); } catch (Exception ex) { Dialogs.Error(this, I18n.T("규칙 파일을 읽지 못했습니다") + " — " + ex.Message); return; }
                 if (inc.Count == 0) { Dialogs.Info(this, "파일에 가져올 규칙이 없습니다."); return; }
                 var have = (data ?? new List<FwRule>()).ToList();
-                int dup = inc.Count(r => have.Any(x => RuleIo.Same(x, r)));
-                if (!Dialogs.Confirm(this, I18n.F("규칙 {0}개를 가져옵니다 (허용 {1} · 차단 {2}). 이미 있는 같은 규칙 {3}개는 건너뜁니다.", inc.Count, inc.Count(r => r.Allow), inc.Count(r => !r.Allow), dup)
-                    + "\n\n" + string.Join("\n", inc.Take(8).Select(r => "· " + r.Name)) + (inc.Count > 8 ? "\n…" : ""), "가져오기")) return;
-                (int added, int skipped, List<string> errors) res = (0, 0, new List<string>());
-                if (!Try(() => res = RuleIo.Import(inc, have, false), "규칙 가져오기")) return;
-                Dialogs.Info(this, I18n.F("규칙 {0}개를 만들었습니다 · 같은 규칙 {1}개는 건너뛰었습니다.", res.added, res.skipped)
-                    + (res.errors.Count > 0 ? "\n\n" + I18n.F("{0}개 실패:", res.errors.Count) + "\n" + string.Join("\n", res.errors.Take(6)) : ""));
+                var plan = RuleIo.PlanImport(inc, have);
+                if (!Change(plan.set, I18n.F("규칙 {0}개를 가져옵니다 (허용 {1} · 차단 {2}). 이미 있는 같은 규칙 {3}개는 건너뜁니다.", inc.Count, inc.Count(r => r.Allow), inc.Count(r => !r.Allow), plan.skipped), null, "가져오기")) return;
                 Load();
             };
             Load();
@@ -496,15 +493,16 @@ namespace NetNow
         }
 
         /// <summary>규칙 만들기 · 고치기 창. 취소하면 null</summary>
-        FwRule EditRule(FwRule o)
+        FwRule EditRule(FwRule o, bool practice = false)
         {
-            if (!CanEdit) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return null; }
+            if (!CanEdit && !practice) { Dialogs.Error(this, "관리자 권한이 필요합니다. FireGuard 를 관리자 권한으로 다시 실행하세요."); return null; }
+            if (practice) o = new FwRule { Name = "FireGuard: practice", Direction = Dir.Out, Allow = false, Protocol = 256, Group = Fw.MyGroup };
             var x = o?.Clone() ?? new FwRule { Name = "", Direction = Dir.In, Allow = true, Protocol = 6, Group = Fw.MyGroup };
-            TInput name = null, app = null, lp = null, rp = null, ra = null, desc = null;
+            TInput name = null, app = null, lp = null, rp = null, ra = null, desc = null, why = null;
             TSegment dir = null, act = null; TCombo proto = null; TCheck[] prof = null; TCheck on = null;
             var protos = new[] { 6, 17, 256, 1, 58 };
             FwRule result = null;
-            int r = Dialogs.Custom(this, o == null ? I18n.T("새 규칙") : I18n.T("규칙 고치기"), "", new[] { I18n.T("저장"), I18n.T("취소") }, b =>
+            int r = Dialogs.Custom(this, practice ? I18n.T("🧪 막을 규칙 연습") : o == null ? I18n.T("새 규칙") : I18n.T("규칙 고치기"), practice ? I18n.T("방화벽에 넣지 않고, 넣었다면 무엇이 막혔을지만 적습니다.") : "", new[] { I18n.T("저장"), I18n.T("취소") }, b =>
             {
                 Control Lbl(string s) => L.Text(s, true);
                 name = new TInput(460) { Text = x.Name }; b.Body.Controls.Add(Lbl("이름")); b.Body.Controls.Add(name);
@@ -522,7 +520,9 @@ namespace NetNow
                 prof = Fw.ProfileTypes.Select(t => new TCheck(Fw.ProfileName(t)) { Checked = (x.Profiles & t) != 0 }).ToArray();
                 b.Body.Controls.Add(Lbl("프로필")); b.Body.Controls.Add(L.Row(prof));
                 desc = new TInput(460) { Text = x.Description }; b.Body.Controls.Add(Lbl("설명")); b.Body.Controls.Add(desc);
-                on = new TCheck("규칙 켜기") { Checked = x.Enabled }; b.Body.Controls.Add(on);
+                why = new TInput(460) { Text = o == null || practice ? "" : Reasons.Of(o) }; why.Box.MaxLength = 300; if (!practice) { b.Body.Controls.Add(Lbl("이유 (왜 두는 규칙인지 · 이 PC 에만 남음)")); b.Body.Controls.Add(why); }
+                on = new TCheck("규칙 켜기") { Checked = x.Enabled }; if (!practice) b.Body.Controls.Add(on);
+                if (practice) act.Enabled = false;
                 b.CanClose = res =>
                 {
                     if (res != 0) return true;
@@ -535,7 +535,7 @@ namespace NetNow
                     result = x.Clone();
                     result.Name = name.Text.Trim(); result.Direction = dir.SelectedIndex == 0 ? Dir.In : Dir.Out; result.Allow = act.SelectedIndex == 0;
                     result.App = app.Text.Trim(); result.Protocol = pr; result.LocalPorts = lp.Text.Trim(); result.RemotePorts = rp.Text.Trim();
-                    result.RemoteAddresses = ra.Text.Trim(); result.Profiles = mask == 7 ? 0x7FFFFFFF : mask; result.Description = desc.Text.Trim(); result.Enabled = on.Checked;
+                    result.RemoteAddresses = ra.Text.Trim(); result.Profiles = mask == 7 ? 0x7FFFFFFF : mask; result.Description = desc.Text.Trim(); result.Enabled = on.Checked; result.Why = why.Text.Trim(); result.Com = null;
                     return true;
                 };
             }, 560);
@@ -550,6 +550,7 @@ namespace NetNow
         /// <summary>실험실 기능용 감시 (4초마다). 켜진 실험 기능이 없으면 아무것도 하지 않음</summary>
         void StartWatch()
         {
+            var care = new Timer { Interval = 10000 }; care.Tick += (s, e) => CareTick(); care.Start(); FormClosed += (s, e) => care.Dispose();
             _watchTimer = new Timer { Interval = 4000 };
             _watchTimer.Tick += async (s, e) =>
             {
@@ -561,10 +562,10 @@ namespace NetNow
                     if (la && fresh.Count > 0) AlertNewPorts(fresh);
                 }
                 else _watch.Reset();
-                if (Labs.On(Labs.TempBlock) && Kit.IsAdmin && (DateTime.Now - _lastClean).TotalSeconds >= 60)
+                if (Labs.On(Labs.TempBlock) && CanEdit && (DateTime.Now - _lastClean).TotalSeconds >= 60)
                 {
                     _lastClean = DateTime.Now;
-                    int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Fw.Rules()); } catch { return 0; } });
+                    int n = await Task.Run(() => { try { return TempBlock.CleanExpired(Src); } catch { return 0; } });
                     if (n > 0 && !IsDisposed) Banner(I18n.F("🧪 일시 차단 규칙 {0}개가 시간이 지나 풀렸습니다.", n), ("닫기", () => Banner(null), false));
                 }
             };
@@ -653,6 +654,10 @@ namespace NetNow
                 Row(cl, "기록", L.Row(view, save, clear, L.Text(I18n.F("{0}개 모임", n), true)));
             }
 
+            // 연결 되감기 · 연습 모드
+            RewindCard(Lab(Labs.Rewind, "연결 되감기", "어떤 프로그램이 언제 어디에 연결돼 있었는지 이 PC 에만 적어 두고, 시각을 골라 되돌아봅니다."));
+            PracticeCard(Lab(Labs.Practice, "연습 모드", "막는 규칙을 진짜로 넣기 전에, 넣었다면 무엇이 막혔을지 며칠 동안 적어 봅니다."));
+
             // 3) 일시 차단
             var tb = Lab(Labs.TempBlock, "일시 차단", "포트 · 프로그램 화면에 '🧪 잠시 차단'이 생깁니다. 프로그램의 연결을 15분 ~ 8시간만 막고, 시간이 지나면 FireGuard 가 규칙을 지웁니다.");
             if (Labs.On(Labs.TempBlock))
@@ -660,7 +665,7 @@ namespace NetNow
                 var info = L.Text("읽는 중…", true);
                 var free = Btn("모두 지금 풀기"); free.Enabled = false;
                 Row(tb, "지금 걸린 것", L.Row(info, free));
-                if (!Kit.IsAdmin && !_demo) Full(tb, Sub("관리자 권한이 없어 시간이 지나도 규칙을 지우지 못합니다."));
+                if (!CanEdit) Full(tb, Sub("관리자 권한이 없어 시간이 지나도 규칙을 지우지 못합니다."));
                 List<FwRule> act = null;
                 Task.Run(() => { try { return TempBlock.Active(Rules()); } catch { return new List<FwRule>(); } }).ContinueWith(t =>
                 {
@@ -669,7 +674,7 @@ namespace NetNow
                     info.Text = act.Count == 0 ? I18n.T("없음") : string.Join(" · ", act.Where(r => r.Direction == Dir.Out).Select(r => Path.GetFileName(r.App) + " ~" + TempBlock.Until(r)?.ToString("HH:mm")));
                     free.Enabled = act.Count > 0;
                 }, TaskScheduler.FromCurrentSynchronizationContext());
-                free.Click += (s, e) => { if (act != null && Try(() => { foreach (var r in act) Fw.Remove(r); }, "일시 차단 풀기")) RefreshPage(); };
+                free.Click += (s, e) => { if (act != null && Change(new ChangeSet { Title = I18n.T("일시 차단 풀기") }.Do(act.Select(NetNow.Change.Remove)), "", null, "풀기")) RefreshPage(); };
             }
 
             // 4) 차단된 연결 기록
@@ -827,7 +832,7 @@ namespace NetNow
                 var errs = await Task.Run(() =>
                 {
                     var er = Tweaks.RevertAll();
-                    try { foreach (var r in TempBlock.Active(Fw.Rules())) Fw.Remove(r); } catch (Exception ex) { er.Add(I18n.T("일시 차단 풀기") + " — " + ex.Message); }
+                    try { Changes.Commit(new ChangeSet { Title = I18n.T("일시 차단 풀기") }.Do(TempBlock.Active(Src.Rules()).Select(NetNow.Change.Remove)), Src); } catch (Exception ex) { er.Add(I18n.T("일시 차단 풀기") + " — " + ex.Message); }
                     return er;
                 });
                 foreach (var k in Labs.AllKeys) Labs.Set(k, Tweaks.Applied(k));
@@ -842,7 +847,12 @@ namespace NetNow
 
         public override IEnumerable<KeyValuePair<string, Action>> DevDialogs(string page)
         {
-            if (page == "rules") yield return new KeyValuePair<string, Action>("edit", () => EditRule(_dRules[3]));
+            KeyValuePair<string, Action> K(string n, Action a) => new KeyValuePair<string, Action>(n, a);
+            if (page == "rules") { yield return K("edit", () => EditRule(_dRules[3])); yield return K("history", HistoryDialog); }
+            if (page == "home") yield return K("situation", () => EditSituation(Situations.All(Src)[0]));
+            if (page == "ports") { yield return K("brief", () => TempAllowDialog(_dPorts[1])); yield return K("block", () => { _demoRisks = new List<Risk> { new Risk { Level = 2, Text = I18n.F("지금 {0} 에 접속해 있는 다른 기기 {1}대가 끊깁니다 ({2} {3} 포트). 원격으로 이 PC 를 쓰고 있다면 여기서 갇힙니다.", "FarHand", 1, "TCP", 9400) } }; Change(new ChangeSet { Title = I18n.F("{0} 차단", "FarHand") }.Add(new FwRule { Name = "FireGuard: block FarHand.exe (in)", App = @"C:\Program Files\FarHand\FarHand.exe", Allow = false }), "", null, "막기", true); _demoRisks = null; }); }
+            if (page == "today") { yield return K("peers", () => PeersDialog(_radar.Today.Apps.First(a => a.Name == "chrome"))); yield return K("options", () => TodayOptions()); }
+            if (page == "labs") { yield return K("rewind", RewindDialog); yield return K("practice", () => PracticeDialog(_radar.Practice.Items[0])); }
             if (page == "apps") foreach (var d in AppDialogs()) yield return d;
             foreach (var d in base.DevDialogs(page)) yield return d;
         }

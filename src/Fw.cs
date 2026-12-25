@@ -21,6 +21,10 @@ namespace NetNow
         public bool Allow = true, Enabled = true;
         public int Profiles = 0x7FFFFFFF;    // 1 도메인 · 2 개인 · 4 공용
         public string Package = "";          // 스토어 앱 규칙이면 그 앱의 SID (프로그램 경로가 비어 있어도 모든 프로그램 규칙이 아님)
+        /// <summary>화면에 없는 조건 (엣지 통과 · 인터페이스 종류 · 허용한 사용자 …). 지운 규칙을 똑같이 되살릴 때만 읽어 둠</summary>
+        public Dictionary<string, string> Extra;
+        /// <summary>적어 둔 이유 (파일에서 가져온 규칙에만 잠깐 담김. 평소에는 Reasons 에서 찾음)</summary>
+        public string Why = "";
         internal object Com;
 
         public bool Mine => Group == Fw.MyGroup || Group == Fw.OldGroup;
@@ -135,9 +139,27 @@ namespace NetNow
             Set(r, "Direction", (int)x.Direction);
             Set(r, "Action", x.Allow ? 1 : 0);
             Set(r, "Profiles", x.Profiles == 0 ? 0x7FFFFFFF : x.Profiles);
-            if (isNew) Set(r, "Grouping", string.IsNullOrEmpty(x.Group) ? MyGroup : x.Group);
+            if (isNew)
+            {
+                Set(r, "Grouping", string.IsNullOrEmpty(x.Group) ? MyGroup : x.Group);
+                // 조건을 하나라도 못 넣으면 원래보다 넓은 규칙이 되므로 그대로 실패시킴
+                if (!string.IsNullOrEmpty(x.Package)) Set(r, "LocalAppPackageId", x.Package);
+                foreach (var e in x.Extra ?? new Dictionary<string, string>())
+                    if (Array.IndexOf(ExtraNames, e.Key) >= 0) Set(r, e.Key, e.Key == "EdgeTraversal" ? (object)(e.Value == "True") : e.Key == "EdgeTraversalOptions" || e.Key == "SecureFlags" ? (object)int.Parse(e.Value) : e.Value);
+            }
             Set(r, "Enabled", x.Enabled);
         }
+        static readonly string[] ExtraNames = { "IcmpTypesAndCodes", "InterfaceTypes", "EdgeTraversal", "EdgeTraversalOptions", "LocalUserOwner", "LocalUserAuthorizedList", "RemoteUserAuthorizedList", "RemoteMachineAuthorizedList", "SecureFlags" };
+        /// <summary>목록에서는 읽지 않는 조건 (기본값인 것은 뺌)</summary>
+        public static Dictionary<string, string> Extras(FwRule x)
+        {
+            var d = new Dictionary<string, string>(); if (x.Com == null) return d;
+            foreach (var n in ExtraNames) { string v = S(x.Com, n); if (v != "" && v != "0" && v != "False" && !(n == "InterfaceTypes" && v == "All") && !(n == "IcmpTypesAndCodes" && v == "*")) d[n] = v; }
+            if (d.ContainsKey("EdgeTraversalOptions")) d.Remove("EdgeTraversal");   // 둘은 같은 값의 옛 · 새 이름
+            return d;
+        }
+        /// <summary>(시험) 규칙 개체를 만들어 값을 넣고 다시 읽음. 방화벽에는 넣지 않음</summary>
+        internal static FwRule Detached(FwRule x) { var r = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FWRule", true)); Write(r, x, true); var y = Read(r); y.Extra = Extras(y); return y; }
         static void TrySet(object o, string n, object v) { try { Set(o, n, v); } catch { } }
 
         public static FwRule Add(FwRule x)

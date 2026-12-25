@@ -61,6 +61,8 @@ namespace NetNow
         public List<string> Own = new List<string>();
         public bool PublicV4, GlobalV6;              // 공유기 없이 바로 인터넷 주소를 받음 · 공인 IPv6 주소가 있음
         public int Profile;                          // 그 네트워크의 프로필 (1 · 2 · 4, 0 = 모름)
+        public List<string> Gateways = new List<string>(), Dns = new List<string>();
+        public List<(IPAddress ip, int bits)> Subnets = new List<(IPAddress, int)>();
     }
     /// <summary>공유기의 포트 전달 하나 (UPnP)</summary>
     public sealed class Mapping { public bool Udp; public int External, Internal; public string Client = ""; }
@@ -84,6 +86,18 @@ namespace NetNow
         List<PortApp> Files(Func<int, string> exeOf, ICollection<string> owned);
         void Add(FwRule r); void Remove(FwRule r); void SetEnabled(FwRule r, bool on);
         string Get(string key); void Set(string key, string value);
+        /// <summary>규칙 고치기 · 프로필 켜기/끄기 · 기본 동작 (바꾸기는 모두 Changes.Commit 을 거쳐 여기로 옴)</summary>
+        void Update(FwRule live, FwRule to); void SetProfile(int type, bool on); void SetDefault(int type, Dir d, bool block);
+        /// <summary>지우기 전에, 똑같이 되살리는 데 필요한 나머지 조건을 읽음</summary>
+        Dictionary<string, string> Extras(FwRule live);
+        /// <summary>데이터 폴더의 파일 (없으면 null)</summary>
+        string Load(string file); void Save(string file, string text);
+        /// <summary>묻지 않고 저절로 되돌리는 데 쓰는 값. 진짜 PC 에서는 관리자만 쓸 수 있는 곳에 둠 (다른 프로그램이 고쳐 규칙을 열게 하지 못하도록)</summary>
+        string GetSafe(string key); void SetSafe(string key, string value);
+        /// <summary>FireGuard 가 꺼져 있어도 시각이 되거나 PC 를 다시 시작하면 Windows 가 스스로 할 netsh 명령</summary>
+        void FuseSet(string id, DateTime until, List<string> netsh); void FuseClear(string id);
+        /// <summary>지금 TCP 연결 (이름 · 경로 없이, 가볍게)</summary>
+        List<PortEntry> Tcp(); string ExeOf(int pid);
     }
 
     /// <summary>진짜 이 PC</summary>
@@ -133,6 +147,28 @@ namespace NetNow
         public void Add(FwRule r) => Fw.Add(r);
         public void Remove(FwRule r) => Fw.Remove(r);
         public void SetEnabled(FwRule r, bool on) => Fw.SetRuleEnabled(r, on);
+        public void Update(FwRule live, FwRule to) => Fw.Update(live, to);
+        public void SetProfile(int type, bool on) => Fw.SetEnabled(type, on);
+        public void SetDefault(int type, Dir d, bool block) => Fw.SetDefault(type, d, block);
+        public Dictionary<string, string> Extras(FwRule live) => Fw.Extras(live);
+        public string Load(string file) => DataFile.Load(Path.Combine(Kit.DataDir, file));
+        public void Save(string file, string text) => DataFile.Save(Path.Combine(Kit.DataDir, file), text);
+        const string SafeKey = @"SOFTWARE\NAMU.LABS\FireGuard";
+        public string GetSafe(string key) { try { using (var h = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64)) using (var k = h.OpenSubKey(SafeKey)) return k?.GetValue(key) as string ?? ""; } catch { return ""; } }
+        public void SetSafe(string key, string value)
+        {
+            using (var h = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            {
+                if (!string.IsNullOrEmpty(value)) { using (var k = h.CreateSubKey(SafeKey)) k.SetValue(key, value); return; }
+                bool empty = false;
+                using (var k = h.OpenSubKey(SafeKey, true)) if (k != null) { k.DeleteValue(key, false); empty = k.ValueCount == 0 && k.SubKeyCount == 0; }
+                if (empty) h.DeleteSubKey(SafeKey, false);   // 남길 것이 없으면 자리도 치움
+            }
+        }
+        public void FuseSet(string id, DateTime until, List<string> netsh) => Fuse.Register(id, until, netsh);
+        public void FuseClear(string id) => Fuse.Delete(id);
+        public List<PortEntry> Tcp() => NetNow.Ports.Tcp();
+        public string ExeOf(int pid) => NetNow.Ports.ExePath(pid);
         public string Get(string key) => Kit.Get(key, "");
         public void Set(string key, string value) => Kit.Set(key, value);
 
@@ -156,10 +192,13 @@ namespace NetNow
                 foreach (var a in NetworkInterface.GetAllNetworkInterfaces().Where(a => a.OperationalStatus == OperationalStatus.Up && a.NetworkInterfaceType != NetworkInterfaceType.Loopback))
                 {
                     var ip = a.GetIPProperties();
+                    foreach (var g in ip.GatewayAddresses) if (!g.Address.Equals(IPAddress.Any)) n.Gateways.Add(new IPAddress(g.Address.GetAddressBytes()).ToString());
+                    foreach (var d in ip.DnsAddresses) n.Dns.Add(new IPAddress(d.GetAddressBytes()).ToString());
                     bool gate = ip.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any));
                     foreach (var u in ip.UnicastAddresses)
                     {
                         n.Own.Add(new IPAddress(u.Address.GetAddressBytes()).ToString());
+                        try { n.Subnets.Add((new IPAddress(u.Address.GetAddressBytes()), u.PrefixLength)); } catch { }
                         if (u.Address.AddressFamily == AddressFamily.InterNetwork)
                         {
                             if (gate && n.Lan == "") { n.Lan = u.Address.ToString(); try { index = ip.GetIPv4Properties().Index; } catch { } }

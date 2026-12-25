@@ -65,6 +65,12 @@ namespace NetNow
         public static List<PortEntry> All(bool services)
         {
             var list = new List<PortEntry>();
+            Read(list, true); Name(list, services);
+            return list;
+        }
+
+        static void Read(List<PortEntry> list, bool withUdp)
+        {
             // TCP v4: state, localAddr, localPort, remoteAddr, remotePort, pid (6 × 4 바이트)
             var t = Table(true, AF_INET, TCP_TABLE_OWNER_PID_ALL);
             if (t != IntPtr.Zero) try
@@ -100,6 +106,7 @@ namespace NetNow
                     }
                 }
                 finally { Marshal.FreeHGlobal(t); }
+            if (!withUdp) return;
             // UDP v4: localAddr, localPort, pid (12 바이트)
             t = Table(false, AF_INET, UDP_TABLE_OWNER_PID);
             if (t != IntPtr.Zero) try
@@ -124,9 +131,10 @@ namespace NetNow
                     }
                 }
                 finally { Marshal.FreeHGlobal(t); }
-            Name(list, services);
-            return list;
         }
+
+        /// <summary>TCP 연결만, 이름 · 경로 없이 (몇 초마다 도는 기록용)</summary>
+        public static List<PortEntry> Tcp() { var l = new List<PortEntry>(); Read(l, false); return l; }
 
         static IPAddress V6(IntPtr p) { var b = new byte[16]; Marshal.Copy(p, b, 0, 16); return new IPAddress(b); }
 
