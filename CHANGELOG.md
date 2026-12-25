@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1 (2026-12-25) — 창 크기와 업데이트 고침 · Window size and update fixes
+- 창을 최대화하거나 최소화했다가 되돌릴 때마다 길어져 목록 아래쪽이 화면 밖으로 나가던 문제를 고쳤습니다
+- 앱 안에서 업데이트하면 지금 쓰는 FireGuard 가 그 자리에서 바뀝니다. 모든 사용자용으로 폴더를 직접 골라 설치했을 때 사용자 폴더에 하나 더 깔리고 쓰던 것은 옛 버전으로 남던 문제를 고쳤습니다
+
+---
+- The window no longer gets taller each time it is restored from maximised or minimised, which pushed the end of the list off the screen
+- Updating from inside the app now replaces the FireGuard you use. If it was installed for all users in a folder of your choice, a second copy went into your user folder and the one in use stayed old
+
 ## 1.9.0 (2026-12-25) — 오늘 누가 나갔나 · Who went out today
 - **오늘 누가 나갔나**: 오늘 밖으로 연결한 프로그램과 언제 · 몇 번 · 어디로 갔는지. 이 PC 에만 적고 날이 바뀌면 지웁니다. FireGuard 가 켜져 있던 동안만 보이고, 5초 안에 끝난 연결과 UDP(QUIC) 상대는 빠질 수 있습니다
 - **처음 보는 연결 알림**: 처음 인터넷에 나간 프로그램에 ★ 를 붙입니다. 알림은 기본으로 꺼져 있고, 켜도 모아서 30분에 한 번만, 전체 화면 게임 중에는 알리지 않습니다
